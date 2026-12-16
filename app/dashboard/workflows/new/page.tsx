@@ -12,12 +12,13 @@ import {
   Sparkles, Play, Save, ArrowLeft, Plus, Webhook, Loader2, Wand2, Settings, X, HelpCircle, GitBranch,
   CreditCard, Hash, Table2, Repeat, Github, Zap, Phone, Send, UserPlus,
   Search, Rss, Video, Film, Camera, Timer, MessageCircle, Calendar, Share2, Briefcase, Shuffle,
-  ChevronDown, ChevronLeft, ChevronRight, CheckSquare, Minus, ListPlus , Mails
+  ChevronDown, ChevronLeft, ChevronRight, CheckSquare, Minus, ListPlus, Mails, Palette
 } from "lucide-react";
 import TutorialOverlay from "@/components/TutorialOverlay";
 import { TextFieldWithVars } from "@/components/VariablePicker";
 import MobileFallback from "./mobile";
 import LogoMark from "@/components/LogoMark";
+import "./editor-theme.css";
 
 const nodeBlocks = {
   triggers: [
@@ -273,6 +274,7 @@ type NodeData = {
   label: string; desc: string; color: string; bg: string; border: string;
   config?: NodeConfig; onConfigure?: (id: string) => void; _collapsed?: boolean;
 };
+type EditorTheme = "glass" | "flow";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type AiPreviewEdge = { from: number; to: number; handle?: "yes" | "no" };
@@ -457,7 +459,7 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
       {...(isMobile ? lpHandlers : {})}
       // "nodrag" tells React Flow to NOT initiate node drag on this element
       // so our long-press touch events aren't intercepted on mobile
-      className={isMobile ? "nodrag" : ""}
+      className={`flowforge-node ${isMobile ? "nodrag" : ""}`}
       style={{ position:"relative", touchAction: isMobile ? "none" : "auto" }}
     >
       {/* Overlay tap-to-connect : tous les nœuds sauf la source */}
@@ -477,6 +479,7 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
       {collapsed ? (
         /* Bloc réduit : icône seule, clic pour agrandir */
         <div
+          className="flowforge-node-card flowforge-node-card--collapsed"
           style={{ background: bg, border: `1.5px solid ${border}`, borderRadius: 11, width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", position: "relative", boxShadow: "0 4px 12px rgba(0,0,0,0.10)" }}
           title={label}
           onClick={() => setCollapsed(false)}
@@ -494,7 +497,7 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
         </div>
       ) : (
         /* Bloc normal */
-        <div style={{ background: `linear-gradient(155deg, var(--c-node-bg) 0%, ${bg}60 100%)`, backdropFilter: "blur(32px) saturate(200%)", WebkitBackdropFilter: "blur(32px) saturate(200%)", border: `1.5px solid ${hasConfig ? color : "var(--c-border)"}`, borderRadius: 13, padding: "12px 16px", minWidth: 200, boxShadow: `0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06), inset 0 1.5px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.04), inset 1px 0 0 rgba(255,255,255,0.7)`, fontFamily: "'Plus Jakarta Sans', sans-serif", position: "relative" }}>
+        <div className="flowforge-node-card" style={{ background: `linear-gradient(155deg, var(--c-node-bg) 0%, ${bg}60 100%)`, backdropFilter: "blur(32px) saturate(200%)", WebkitBackdropFilter: "blur(32px) saturate(200%)", border: `1.5px solid ${hasConfig ? color : "var(--c-border)"}`, borderRadius: 13, padding: "12px 16px", minWidth: 200, boxShadow: `0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06), inset 0 1.5px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.04), inset 1px 0 0 rgba(255,255,255,0.7)`, fontFamily: "'Plus Jakarta Sans', sans-serif", position: "relative" }}>
           <Handle type="target" position={Position.Left} style={{ width: 10, height: 10, background: "#4F46E5", border: "2px solid #fff", borderRadius: "50%" }} />
           <Handle type="source" position={Position.Right} style={{ width: 10, height: 10, background: "#4F46E5", border: "2px solid #fff", borderRadius: "50%" }} />
           {hovered && (
@@ -510,10 +513,10 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
             <div style={{ width: 28, height: 28, borderRadius: 7, background: bg, border: `1px solid ${border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <IconComponent size={14} color={color} strokeWidth={2} />
             </div>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "var(--c-text)" }}>{label}</span>
+            <span className="flowforge-node-title" style={{ fontSize: 13, fontWeight: 700, color: "var(--c-text)" }}>{label}</span>
             {hasConfig && <span style={{ fontSize: 9, fontWeight: 700, background: color, color: "#fff", padding: "1px 5px", borderRadius: "100px", marginLeft: "auto" }}>✓</span>}
           </div>
-          <p style={{ fontSize: 11, color: "var(--c-muted)", fontWeight: 500, marginLeft: 36 }}>{desc}</p>
+          <p className="flowforge-node-description" style={{ fontSize: 11, color: "var(--c-muted)", fontWeight: 500, marginLeft: 36 }}>{desc}</p>
           {hasConfig && config && (
             <div style={{ marginTop: 8, marginLeft: 36, fontSize: 10, color: color, fontWeight: 600, lineHeight: 1.6 }}>
               {Object.entries(config).filter(([, v]) => v).slice(0, 2).map(([k, v]) => (
@@ -549,7 +552,7 @@ function ConditionNode({ id, data }: { id: string; data: NodeData }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       {...(isMobile ? lpHandlers : {})}
-      className={isMobile ? "nodrag" : ""}
+      className={`flowforge-node-card flowforge-node-card--condition ${isMobile ? "nodrag" : ""}`}
       style={{ background: `linear-gradient(155deg, var(--c-node-bg) 0%, ${bg}60 100%)`, backdropFilter: "blur(32px) saturate(200%)", WebkitBackdropFilter: "blur(32px) saturate(200%)", border: `1.5px solid ${hasConfig ? color : "var(--c-border)"}`, borderRadius: 13, padding: "12px 16px", minWidth: 210, boxShadow: `0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06), inset 0 1.5px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.04), inset 1px 0 0 rgba(255,255,255,0.7)`, fontFamily: "'Plus Jakarta Sans', sans-serif", position: "relative", touchAction: isMobile ? "none" : "auto" }}>
       {/* Overlay tap-to-connect mobile : cible de connexion */}
       {connectMode && !isConnectSource && (
@@ -582,10 +585,10 @@ function ConditionNode({ id, data }: { id: string; data: NodeData }) {
         <div style={{ width:28, height:28, borderRadius:7, background:bg, border:`1px solid ${border}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
           <GitBranch size={14} color={color} strokeWidth={2} />
         </div>
-        <span style={{ fontSize:13, fontWeight:700, color:"var(--c-text)" }}>Condition</span>
+        <span className="flowforge-node-title" style={{ fontSize:13, fontWeight:700, color:"var(--c-text)" }}>Condition</span>
         {hasConfig && <span style={{ fontSize:9, fontWeight:700, background:color, color:"#fff", padding:"1px 5px", borderRadius:"100px", marginLeft:"auto" }}>✓</span>}
       </div>
-      {!collapsed && <p style={{ fontSize:11, color: hasConfig ? "var(--c-text2)" : "var(--c-muted)", fontWeight:500, marginLeft:36, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:140 }}>{conditionText}</p>}
+      {!collapsed && <p className="flowforge-node-description" style={{ fontSize:11, color: hasConfig ? "var(--c-text2)" : "var(--c-muted)", fontWeight:500, marginLeft:36, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:140 }}>{conditionText}</p>}
       {!collapsed && (
         <div style={{ display:"flex", gap:4, marginLeft:36, marginTop:6 }}>
           <span style={{ fontSize:9, fontWeight:700, background:"var(--c-oui-bg)", color:"#059669", padding:"2px 6px", borderRadius:100, border:"1px solid var(--c-oui-border)" }}>OUI →</span>
@@ -1658,6 +1661,7 @@ function AiChat({ onClose, onGenerate, hasNodes, onSave }: {
 // ============ ÉDITEUR PRINCIPAL ============
 
 function WorkflowEditor() {
+  const [editorTheme, setEditorTheme] = useState<EditorTheme>("glass");
   const [userPlan, setUserPlan] = useState<string>("free");
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [workflowId, setWorkflowId] = useState<number | null>(null);
@@ -1710,6 +1714,16 @@ function WorkflowEditor() {
   const [sidebarSearch, setSidebarSearch] = useState("");
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set());
   const INITIAL_SHOW = 4;
+  useEffect(() => {
+    if (localStorage.getItem("loopflo-editor-theme") === "flow") setEditorTheme("flow");
+  }, []);
+
+  function toggleEditorTheme() {
+    const nextTheme: EditorTheme = editorTheme === "flow" ? "glass" : "flow";
+    localStorage.setItem("loopflo-editor-theme", nextTheme);
+    setEditorTheme(nextTheme);
+  }
+
   function toggleCat(cat: string) {
     setExpandedCats(prev => { const next = new Set(prev); next.has(cat) ? next.delete(cat) : next.add(cat); return next; });
   }
@@ -2188,6 +2202,16 @@ function WorkflowEditor() {
               {testing ? "Test..." : testResult || "Tester"}
             </button>
           )}
+          <button
+            className="editor-theme-toggle"
+            onClick={toggleEditorTheme}
+            aria-label={editorTheme === "flow" ? "Revenir au thème verre" : "Activer le thème Flow"}
+            aria-pressed={editorTheme === "flow"}
+            title={editorTheme === "flow" ? "Revenir au thème verre" : "Activer le thème Flow"}
+            style={{ display:"flex", alignItems:"center", gap:".35rem", fontSize:".75rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", padding:".45rem .65rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit" }}
+          >
+            <Palette size={13} strokeWidth={2} /> {editorTheme === "flow" ? "Thème Flow" : "Thème verre"}
+          </button>
           <button onClick={() => { setShowFRModal(true); setFrSent(false); }} title="Suggérer une fonctionnalité" style={{ display:"flex", alignItems:"center", fontSize:".75rem", fontWeight:500, background:"transparent", border:"none", color:"rgba(107,114,128,0.6)", padding:".5rem .5rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit", letterSpacing:".01em" }}>
             Suggestion
           </button>
@@ -2211,6 +2235,9 @@ function WorkflowEditor() {
               {testing ? <Loader2 size={14} strokeWidth={2} /> : <Play size={14} strokeWidth={2} />} {testing ? "Test..." : "Tester"}
             </button>
           )}
+          <button onClick={() => { toggleEditorTheme(); setMobileActionsOpen(false); }} aria-pressed={editorTheme === "flow"} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
+            <Palette size={14} strokeWidth={2} /> {editorTheme === "flow" ? "Thème Flow" : "Thème verre"}
+          </button>
           <button onClick={() => { setMobileActionsOpen(false); setShowTutorial(true); }} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
             <HelpCircle size={14} strokeWidth={2} /> Tutoriel
           </button>
@@ -2408,11 +2435,11 @@ function WorkflowEditor() {
         </div>
       </div>
 
-      <div className="editor-canvas" style={{ position:"fixed", top: webhookUrl ? 88 : 52, left: isMobile ? 0 : (sidebarOpen ? 220 : 0), right: isMobile ? 0 : ((configNodeId && !helpLabel) || helpLabel ? 360 : 0), bottom: isMobile ? 56 : 0, transition:"left .2s ease" }}>
+      <div className="editor-canvas" data-editor-theme={editorTheme} style={{ position:"fixed", top: webhookUrl ? 88 : 52, left: isMobile ? 0 : (sidebarOpen ? 220 : 0), right: isMobile ? 0 : ((configNodeId && !helpLabel) || helpLabel ? 360 : 0), bottom: isMobile ? 56 : 0, transition:"left .2s ease" }}>
         <ReactFlow nodes={nodesWithConfig} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} isValidConnection={isValidConnection} nodeTypes={nodeTypes} edgeTypes={edgeTypes} fitView defaultEdgeOptions={{ animated: true, style: { stroke: "#818CF8", strokeWidth: 2 } }}>
           <Controls />
-          <MiniMap nodeColor={node => (node.data as NodeData).bg || "#EEF2FF"} maskColor="rgba(249,250,251,0.7)" />
-          <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#E5E7EB" />
+          <MiniMap nodeColor={node => (node.data as NodeData).bg || "#EEF2FF"} maskColor={editorTheme === "flow" ? "rgba(248,250,252,0.72)" : "rgba(249,250,251,0.7)"} />
+          <Background variant={BackgroundVariant.Dots} gap={22} size={1} color={editorTheme === "flow" ? "#CBD5E1" : "#E5E7EB"} />
         </ReactFlow>
       </div>
 
