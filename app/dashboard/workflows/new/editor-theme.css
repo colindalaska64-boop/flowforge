@@ -7,49 +7,166 @@
   outline-offset: 2px;
 }
 
-.editor-canvas[data-editor-theme="flow"] {
-  background: #f8fafc;
-}
-
+.editor-canvas[data-editor-theme="flow"],
 .editor-canvas[data-editor-theme="flow"] .react-flow {
   background: #f8fafc;
 }
 
+.editor-canvas[data-editor-theme="flow"] .flowforge-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140px;
+  overflow: visible;
+}
+
 .editor-canvas[data-editor-theme="flow"] .flowforge-node-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px !important;
+  min-width: 68px !important;
+  height: 68px;
+  padding: 0 !important;
+  overflow: visible;
   background: #fff !important;
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid #d4d4d8 !important;
+  border: 1.5px solid #d4d4d8 !important;
   border-radius: 7px !important;
-  box-shadow: 0 2px 6px rgb(15 23 42 / 10%) !important;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 12%) !important;
   color: #18181b;
 }
 
-.editor-canvas[data-editor-theme="flow"] .flowforge-node-card--collapsed {
-  border-radius: 8px !important;
+.editor-canvas[data-editor-theme="flow"] .flowforge-node--trigger .flowforge-node-card {
+  border-top-left-radius: 34px !important;
+  border-bottom-left-radius: 34px !important;
 }
 
-.editor-canvas[data-editor-theme="flow"] .flowforge-node-card--condition {
-  min-width: 210px;
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
 }
 
-.editor-canvas[data-editor-theme="flow"] .flowforge-node-title {
-  color: #18181b !important;
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px !important;
+  height: 42px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
 }
 
-.editor-canvas[data-editor-theme="flow"] .flowforge-node-description {
-  color: #71717a !important;
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-card--collapsed svg {
+  width: 28px;
+  height: 28px;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-title,
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-description,
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-config,
+.editor-canvas[data-editor-theme="flow"] .flowforge-condition-branches,
+.editor-canvas[data-editor-theme="flow"] .flowforge-condition-output-label {
+  display: none !important;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-configured {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  font-size: 9px !important;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-controls {
+  top: -24px !important;
+  left: 50% !important;
+  gap: 6px !important;
+  transform: translateX(-50%);
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-controls button {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 5px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-title {
+  max-width: 100%;
+  color: #27272a;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-description,
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-config {
+  max-width: 100%;
+  overflow: hidden;
+  color: #71717a;
+  font-size: 10px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-branches {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+  color: #52525b;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-yes {
+  color: #059669;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-no {
+  color: #dc2626;
 }
 
 .editor-canvas[data-editor-theme="flow"] .flowforge-node-card .react-flow__handle {
-  border-color: #fff !important;
+  border: 2px solid #fff !important;
   box-shadow: 0 0 0 1px #a1a1aa;
 }
 
 .editor-canvas[data-editor-theme="flow"] .react-flow__node.selected .flowforge-node-card {
   border-color: #6366f1 !important;
-  box-shadow: 0 0 0 2px rgb(99 102 241 / 18%), 0 3px 8px rgb(15 23 42 / 12%) !important;
+  box-shadow: 0 0 0 4px rgb(99 102 241 / 16%) !important;
 }
 
 .editor-canvas[data-editor-theme="flow"] .react-flow__edge-path {

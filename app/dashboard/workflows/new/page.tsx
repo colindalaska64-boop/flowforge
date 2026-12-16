@@ -273,6 +273,7 @@ type NodeConfig = Record<string, string>;
 type NodeData = {
   label: string; desc: string; color: string; bg: string; border: string;
   config?: NodeConfig; onConfigure?: (id: string) => void; _collapsed?: boolean;
+  isTrigger?: boolean; editorTheme?: EditorTheme;
 };
 type EditorTheme = "glass" | "flow";
 
@@ -297,7 +298,7 @@ function NodeControls({ onDelete, onConfigure, onToggle, collapsed, configured }
     </button>
   );
   return (
-    <div style={{ position:"absolute", top:5, left:7, display:"flex", gap:4, zIndex:20 }}>
+    <div className="flowforge-node-controls" style={{ position:"absolute", top:5, left:7, display:"flex", gap:4, zIndex:20 }}>
       {btn("#EF4444", onDelete, "Supprimer", <X size={7} color="#fff" strokeWidth={3} />)}
       {btn(configured ? "#F59E0B" : "#9CA3AF", onConfigure, "Configurer", <Settings size={7} color="#fff" strokeWidth={3} />)}
       {btn("#10B981", onToggle, collapsed ? "Agrandir" : "Réduire", collapsed
@@ -440,6 +441,7 @@ function DeletableEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition,
 
 function CustomNode({ id, data }: { id: string; data: NodeData }) {
   const { label, desc, color, bg, border, config, onConfigure } = data;
+  const isFlowTheme = data.editorTheme === "flow";
   const { setNodes } = useReactFlow();
   const [hovered, setHovered] = useState(false);
   // Collapse piloté par les données du nœud pour que le menu mobile ("Réduire") agisse réellement
@@ -459,7 +461,7 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
       {...(isMobile ? lpHandlers : {})}
       // "nodrag" tells React Flow to NOT initiate node drag on this element
       // so our long-press touch events aren't intercepted on mobile
-      className={`flowforge-node ${isMobile ? "nodrag" : ""}`}
+      className={`flowforge-node flowforge-node--custom${isFlowTheme ? " flowforge-node--flow-theme" : ""}${data.isTrigger ? " flowforge-node--trigger" : ""} ${isMobile ? "nodrag" : ""}`}
       style={{ position:"relative", touchAction: isMobile ? "none" : "auto" }}
     >
       {/* Overlay tap-to-connect : tous les nœuds sauf la source */}
@@ -509,21 +511,30 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
               configured={!!hasConfig}
             />
           )}
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, marginTop: hovered ? 6 : 0 }}>
-            <div style={{ width: 28, height: 28, borderRadius: 7, background: bg, border: `1px solid ${border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <div className="flowforge-node-header" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, marginTop: hovered ? 6 : 0 }}>
+            <div className="flowforge-node-icon" style={{ width: 28, height: 28, borderRadius: 7, background: bg, border: `1px solid ${border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <IconComponent size={14} color={color} strokeWidth={2} />
             </div>
             <span className="flowforge-node-title" style={{ fontSize: 13, fontWeight: 700, color: "var(--c-text)" }}>{label}</span>
-            {hasConfig && <span style={{ fontSize: 9, fontWeight: 700, background: color, color: "#fff", padding: "1px 5px", borderRadius: "100px", marginLeft: "auto" }}>✓</span>}
+            {hasConfig && <span className="flowforge-node-configured" style={{ fontSize: 9, fontWeight: 700, background: color, color: "#fff", padding: "1px 5px", borderRadius: "100px", marginLeft: "auto" }}>✓</span>}
           </div>
           <p className="flowforge-node-description" style={{ fontSize: 11, color: "var(--c-muted)", fontWeight: 500, marginLeft: 36 }}>{desc}</p>
           {hasConfig && config && (
-            <div style={{ marginTop: 8, marginLeft: 36, fontSize: 10, color: color, fontWeight: 600, lineHeight: 1.6 }}>
+            <div className="flowforge-node-config" style={{ marginTop: 8, marginLeft: 36, fontSize: 10, color: color, fontWeight: 600, lineHeight: 1.6 }}>
               {Object.entries(config).filter(([, v]) => v).slice(0, 2).map(([k, v]) => (
                 <div key={k} style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 140 }}>{k}: {v}</div>
               ))}
             </div>
           )}
+        </div>
+      )}
+      {isFlowTheme && (
+        <div className="flowforge-node-caption">
+          <span className="flowforge-node-caption-title">{label}</span>
+          <span className="flowforge-node-caption-description">{desc}</span>
+          {hasConfig && config && Object.entries(config).filter(([, value]) => value).slice(0, 2).map(([key, value]) => (
+            <span className="flowforge-node-caption-config" key={key}>{key}: {value}</span>
+          ))}
         </div>
       )}
     </div>
@@ -532,6 +543,7 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
 
 function ConditionNode({ id, data }: { id: string; data: NodeData }) {
   const { color, bg, border, config, onConfigure } = data;
+  const isFlowTheme = data.editorTheme === "flow";
   const { setNodes } = useReactFlow();
   const [hovered, setHovered] = useState(false);
   // Collapse piloté par les données (cohérent avec le menu mobile)
@@ -549,11 +561,12 @@ function ConditionNode({ id, data }: { id: string; data: NodeData }) {
 
   return (
     <div
+      className={`flowforge-node flowforge-node--condition${isFlowTheme ? " flowforge-node--flow-theme" : ""} ${isMobile ? "nodrag" : ""}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       {...(isMobile ? lpHandlers : {})}
-      className={`flowforge-node-card flowforge-node-card--condition ${isMobile ? "nodrag" : ""}`}
-      style={{ background: `linear-gradient(155deg, var(--c-node-bg) 0%, ${bg}60 100%)`, backdropFilter: "blur(32px) saturate(200%)", WebkitBackdropFilter: "blur(32px) saturate(200%)", border: `1.5px solid ${hasConfig ? color : "var(--c-border)"}`, borderRadius: 13, padding: "12px 16px", minWidth: 210, boxShadow: `0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06), inset 0 1.5px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.04), inset 1px 0 0 rgba(255,255,255,0.7)`, fontFamily: "'Plus Jakarta Sans', sans-serif", position: "relative", touchAction: isMobile ? "none" : "auto" }}>
+      style={{ position: "relative", touchAction: isMobile ? "none" : "auto" }}>
+      <div className="flowforge-node-card flowforge-node-card--condition" style={{ background: `linear-gradient(155deg, var(--c-node-bg) 0%, ${bg}60 100%)`, backdropFilter: "blur(32px) saturate(200%)", WebkitBackdropFilter: "blur(32px) saturate(200%)", border: `1.5px solid ${hasConfig ? color : "var(--c-border)"}`, borderRadius: 13, padding: "12px 16px", minWidth: 210, boxShadow: `0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06), inset 0 1.5px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.04), inset 1px 0 0 rgba(255,255,255,0.7)`, fontFamily: "'Plus Jakarta Sans', sans-serif", position: "relative" }}>
       {/* Overlay tap-to-connect mobile : cible de connexion */}
       {connectMode && !isConnectSource && (
         <div
@@ -570,8 +583,8 @@ function ConditionNode({ id, data }: { id: string; data: NodeData }) {
       <Handle type="target" position={Position.Left} style={{ width: 10, height: 10, background: "#4F46E5", border: "2px solid #fff", borderRadius: "50%" }} />
       <Handle type="source" id="yes" position={Position.Right} style={{ top: "32%", width: 10, height: 10, background: "#059669", border: "2px solid #fff", borderRadius: "50%" }} />
       <Handle type="source" id="no" position={Position.Right} style={{ top: "68%", width: 10, height: 10, background: "#DC2626", border: "2px solid #fff", borderRadius: "50%" }} />
-      <div style={{ position:"absolute", right:-26, top:"calc(32% - 7px)", fontSize:9, fontWeight:800, color:"#059669", pointerEvents:"none" }}>Oui</div>
-      <div style={{ position:"absolute", right:-24, top:"calc(68% - 7px)", fontSize:9, fontWeight:800, color:"#DC2626", pointerEvents:"none" }}>Non</div>
+      <div className="flowforge-condition-output-label" style={{ position:"absolute", right:-26, top:"calc(32% - 7px)", fontSize:9, fontWeight:800, color:"#059669", pointerEvents:"none" }}>Oui</div>
+      <div className="flowforge-condition-output-label" style={{ position:"absolute", right:-24, top:"calc(68% - 7px)", fontSize:9, fontWeight:800, color:"#DC2626", pointerEvents:"none" }}>Non</div>
       {hovered && (
         <NodeControls
           onDelete={deleteNode}
@@ -581,18 +594,28 @@ function ConditionNode({ id, data }: { id: string; data: NodeData }) {
           configured={!!hasConfig}
         />
       )}
-      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom: collapsed ? 0 : 6, marginTop: hovered ? 6 : 0 }}>
-        <div style={{ width:28, height:28, borderRadius:7, background:bg, border:`1px solid ${border}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+      <div className="flowforge-node-header" style={{ display:"flex", alignItems:"center", gap:8, marginBottom: collapsed ? 0 : 6, marginTop: hovered ? 6 : 0 }}>
+        <div className="flowforge-node-icon" style={{ width:28, height:28, borderRadius:7, background:bg, border:`1px solid ${border}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
           <GitBranch size={14} color={color} strokeWidth={2} />
         </div>
         <span className="flowforge-node-title" style={{ fontSize:13, fontWeight:700, color:"var(--c-text)" }}>Condition</span>
-        {hasConfig && <span style={{ fontSize:9, fontWeight:700, background:color, color:"#fff", padding:"1px 5px", borderRadius:"100px", marginLeft:"auto" }}>✓</span>}
+        {hasConfig && <span className="flowforge-node-configured" style={{ fontSize:9, fontWeight:700, background:color, color:"#fff", padding:"1px 5px", borderRadius:"100px", marginLeft:"auto" }}>✓</span>}
       </div>
       {!collapsed && <p className="flowforge-node-description" style={{ fontSize:11, color: hasConfig ? "var(--c-text2)" : "var(--c-muted)", fontWeight:500, marginLeft:36, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:140 }}>{conditionText}</p>}
       {!collapsed && (
-        <div style={{ display:"flex", gap:4, marginLeft:36, marginTop:6 }}>
+        <div className="flowforge-condition-branches" style={{ display:"flex", gap:4, marginLeft:36, marginTop:6 }}>
           <span style={{ fontSize:9, fontWeight:700, background:"var(--c-oui-bg)", color:"#059669", padding:"2px 6px", borderRadius:100, border:"1px solid var(--c-oui-border)" }}>OUI →</span>
           <span style={{ fontSize:9, fontWeight:700, background:"var(--c-non-bg)", color:"#DC2626", padding:"2px 6px", borderRadius:100, border:"1px solid var(--c-non-border)" }}>NON →</span>
+        </div>
+      )}
+      </div>
+      {isFlowTheme && (
+        <div className="flowforge-node-caption">
+          <span className="flowforge-node-caption-title">Condition</span>
+          {!collapsed && <span className="flowforge-node-caption-description">{conditionText}</span>}
+          <div className="flowforge-node-caption-branches">
+            <span className="flowforge-node-caption-yes">OUI</span><span className="flowforge-node-caption-no">NON</span>
+          </div>
         </div>
       )}
     </div>
@@ -602,7 +625,7 @@ function ConditionNode({ id, data }: { id: string; data: NodeData }) {
 const nodeTypes = { custom: CustomNode, condition: ConditionNode };
 const edgeTypes = { default: DeletableEdge };
 const initialNodes: Node[] = [
-  { id: "1", type: "custom", position: { x: 80, y: 180 }, data: { label: "Webhook", desc: "Requête HTTP entrante", color: "#D97706", bg: "#FFF7ED", border: "#FDE68A", config: {} } },
+  { id: "1", type: "custom", position: { x: 80, y: 180 }, data: { label: "Webhook", desc: "Requête HTTP entrante", color: "#D97706", bg: "#FFF7ED", border: "#FDE68A", config: {}, isTrigger: true } },
 ];
 
 // ============ AIDE PAR BLOC ============
@@ -1962,13 +1985,21 @@ function WorkflowEditor() {
 
   function updateConfig(key: string, val: string) { setConfigValues(prev => ({ ...prev, [key]: val })); }
 
-  const nodesWithConfig = nodes.map(n => ({ ...n, data: { ...n.data, onConfigure: openConfig } }));
+  const nodesWithConfig = nodes.map(n => ({
+    ...n,
+    data: {
+      ...n.data,
+      editorTheme,
+      isTrigger: (n.data as NodeData).isTrigger ?? nodeBlocks.triggers.some(block => block.label === (n.data as NodeData).label),
+      onConfigure: openConfig,
+    },
+  }));
 
   function addNode(block: typeof allBlocks[0]) {
     // Le quota mensuel de blocs IA est vérifié à l'exécution, côté serveur.
     const id = `node_${Date.now()}`;
     const nodeType = block.type === "condition" ? "condition" : "custom";
-    setNodes(nds => [...nds, { id, type: nodeType, position: { x: 150 + Math.random() * 250, y: 100 + Math.random() * 200 }, data: { label: block.label, desc: block.desc, color: block.color, bg: block.bg, border: block.border, config: {} } }]);
+    setNodes(nds => [...nds, { id, type: nodeType, position: { x: 150 + Math.random() * 250, y: 100 + Math.random() * 200 }, data: { label: block.label, desc: block.desc, color: block.color, bg: block.bg, border: block.border, config: {}, isTrigger: nodeBlocks.triggers.some(trigger => trigger.type === block.type) } }]);
   }
 
   function handleAiGenerate(newNodes: Node[], newEdges: Edge[], replace: boolean) {
@@ -1983,7 +2014,7 @@ function WorkflowEditor() {
 
   async function handleSave() {
     try {
-      const cleanNodes = nodes.map(n => ({ ...n, data: { label: (n.data as NodeData).label, desc: (n.data as NodeData).desc, color: (n.data as NodeData).color, bg: (n.data as NodeData).bg, border: (n.data as NodeData).border, config: (n.data as NodeData).config || {} } }));
+      const cleanNodes = nodes.map(n => ({ ...n, data: { label: (n.data as NodeData).label, desc: (n.data as NodeData).desc, color: (n.data as NodeData).color, bg: (n.data as NodeData).bg, border: (n.data as NodeData).border, config: (n.data as NodeData).config || {}, isTrigger: (n.data as NodeData).isTrigger ?? nodeBlocks.triggers.some(block => block.label === (n.data as NodeData).label) } }));
       const res = await fetch("/api/workflows", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: workflowId, name: workflowName, data: { nodes: cleanNodes, edges } }) });
       const data = await res.json();
       if (res.ok) { setWorkflowId(data.id); setSaved(true); setTimeout(() => setSaved(false), 2000); }
@@ -2205,12 +2236,12 @@ function WorkflowEditor() {
           <button
             className="editor-theme-toggle"
             onClick={toggleEditorTheme}
-            aria-label={editorTheme === "flow" ? "Revenir au thème verre" : "Activer le thème Flow"}
+            aria-label={editorTheme === "flow" ? "Revenir au thème verre" : "Activer le thème n8n"}
             aria-pressed={editorTheme === "flow"}
-            title={editorTheme === "flow" ? "Revenir au thème verre" : "Activer le thème Flow"}
+            title={editorTheme === "flow" ? "Revenir au thème verre" : "Activer le thème n8n"}
             style={{ display:"flex", alignItems:"center", gap:".35rem", fontSize:".75rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", padding:".45rem .65rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit" }}
           >
-            <Palette size={13} strokeWidth={2} /> {editorTheme === "flow" ? "Thème Flow" : "Thème verre"}
+            <Palette size={13} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème verre"}
           </button>
           <button onClick={() => { setShowFRModal(true); setFrSent(false); }} title="Suggérer une fonctionnalité" style={{ display:"flex", alignItems:"center", fontSize:".75rem", fontWeight:500, background:"transparent", border:"none", color:"rgba(107,114,128,0.6)", padding:".5rem .5rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit", letterSpacing:".01em" }}>
             Suggestion
@@ -2236,7 +2267,7 @@ function WorkflowEditor() {
             </button>
           )}
           <button onClick={() => { toggleEditorTheme(); setMobileActionsOpen(false); }} aria-pressed={editorTheme === "flow"} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
-            <Palette size={14} strokeWidth={2} /> {editorTheme === "flow" ? "Thème Flow" : "Thème verre"}
+            <Palette size={14} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème verre"}
           </button>
           <button onClick={() => { setMobileActionsOpen(false); setShowTutorial(true); }} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
             <HelpCircle size={14} strokeWidth={2} /> Tutoriel
