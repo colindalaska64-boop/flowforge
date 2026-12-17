@@ -18,6 +18,8 @@ const SENSITIVE_KEY_PATTERNS = [
   /authorization/i,
   /webhook[_-]?url/i,
   /bot[_-]?token/i,
+  /pass$/i,          // basic_pass (HTTP Basic Auth)
+  /[_-]sid$/i,       // account_sid (Twilio / SMS)
 ];
 
 // Champs sensibles par type de bloc (label toLowerCase contient la clé)

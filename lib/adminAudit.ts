@@ -13,7 +13,9 @@ export type AdminAction =
   | "view_users"
   | "debug_settings"
   | "grant_admin"
-  | "revoke_admin";
+  | "revoke_admin"
+  | "clean_emails"
+  | "moderate_template";
 
 /**
  * Enregistre une action admin dans admin_audit.

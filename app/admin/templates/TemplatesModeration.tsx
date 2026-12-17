@@ -48,7 +48,7 @@ export default function TemplatesModeration() {
       const res = await fetch(`/api/admin/templates?status=${filter}&page=${pg}`);
       if (!res.ok) {
         setError(res.status === 403
-          ? "Accès refusé : ce compte n'a pas le drapeau is_admin en base."
+          ? "Accès refusé : droits administrateur ou code OTP manquants."
           : "Impossible de charger les templates.");
         setTemplates([]);
         return;

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { getServerSession } from "next-auth";
+import { authOptions } from "./authOptions";
 import { redirect } from "next/navigation";
 import pool from "./db";
 import { getAdminRole, auMoins, type AdminRole } from "./adminTeam";
@@ -35,7 +36,7 @@ export type AdminContext = { email: string; role: AdminRole };
  * Exige les deux facteurs : session NextAuth ET cookie OTP.
  */
 export async function getAdminContext(): Promise<AdminContext | null> {
-  const session = await getServerSession();
+  const session = await getServerSession(authOptions);
   const email = session?.user?.email;
   if (!email) return null;
 
@@ -57,7 +58,7 @@ export async function getAdminContext(): Promise<AdminContext | null> {
  * À appeler en première ligne de CHAQUE page sous /admin (sauf /admin/login).
  */
 export async function requireAdmin(minimum: AdminRole = "lecture"): Promise<AdminContext> {
-  const session = await getServerSession();
+  const session = await getServerSession(authOptions);
   const email = session?.user?.email;
   if (!email) redirect("/dashboard");
 

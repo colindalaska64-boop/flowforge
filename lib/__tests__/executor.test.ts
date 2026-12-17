@@ -11,6 +11,17 @@ const { mockSendMail, mockSheetsAppend, mockNotionCreate, mockGroqCreate, mockSe
   mockSendWorkflowEmail: vi.fn().mockResolvedValue(undefined),
 }));
 
+// Pas de vraie base en test : par défaut, toute requête échoue (comme sans
+// DATABASE_URL). Un test peut fournir une réponse avec mockResolvedValueOnce.
+const { mockQuery } = vi.hoisted(() => ({
+  mockQuery: vi.fn().mockRejectedValue(new Error("pas de base en test")),
+}));
+vi.mock("../db", () => ({ default: { query: mockQuery } }));
+vi.mock("../email-limits", () => ({
+  checkEmailLimit: vi.fn().mockResolvedValue({ allowed: true }),
+  recordEmailSend: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("../email", () => ({ sendWorkflowEmail: mockSendWorkflowEmail }));
 
 vi.mock("nodemailer", () => ({
@@ -206,8 +217,26 @@ describe("Bloc Gmail", () => {
       ],
       [{ source: "1", target: "2" }]
     );
-    await executeWorkflow(data, TRIGGER_DATA, {}); // sans connexion
+    // L'envoi via le domaine Loopflo exige un propriétaire connu (quota mensuel)
+    mockQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes("SELECT id, plan FROM users")) return { rows: [{ id: 1, plan: "free" }], rowCount: 1 };
+      throw new Error("pas de base en test");
+    });
+    await executeWorkflow(data, TRIGGER_DATA, {}, "free", {}, { name: "Test", userEmail: "owner@test.com" }); // sans connexion
     expect(mockSendWorkflowEmail).toHaveBeenCalledWith("dest@test.com", "S", "B");
+  });
+
+  it("refuse l'envoi via Loopflo si le propriétaire du workflow est inconnu", async () => {
+    const data = wf(
+      [
+        { id: "1", label: "Webhook" },
+        { id: "2", label: "Gmail", config: { to: "dest@test.com", subject: "S", body: "B" } },
+      ],
+      [{ source: "1", target: "2" }]
+    );
+    const res = await executeWorkflow(data, TRIGGER_DATA, {});
+    expect(res.find(r => r.node === "Gmail")?.status).toBe("error");
+    expect(mockSendWorkflowEmail).not.toHaveBeenCalled();
   });
 
   it("retourne succès sans envoi si pas de destinataire", async () => {

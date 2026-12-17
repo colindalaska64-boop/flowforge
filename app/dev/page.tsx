@@ -116,7 +116,7 @@ const RULES = [
     detail: "Et getAdminOrNull() sur chaque route /api/admin. Les deux vérifient l'email admin ET le code temporaire. Une page qui oubliait ça laissait contourner la double authentification.",
   },
   {
-    regle: "assertNoSSRF() avant tout fetch d'URL utilisateur",
+    regle: "safeFetch() (lib/ssrf.ts) pour tout fetch d'URL utilisateur, jamais fetch() direct",
     detail: "Un utilisateur peut mettre n'importe quelle adresse dans un bloc HTTP. Sans ce garde-fou, il pourrait viser le réseau interne du serveur.",
   },
   {

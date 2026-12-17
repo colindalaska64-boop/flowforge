@@ -1,3 +1,5 @@
+import { safeFetch } from "./ssrf";
+
 export type RSSItem = {
   title: string;
   link: string;
@@ -69,7 +71,9 @@ function parseItems(xml: string): RSSItem[] {
  * Retourne jusqu'à 20 items, du plus récent au plus ancien.
  */
 export async function fetchRSSFeed(url: string): Promise<RSSItem[]> {
-  const res = await fetch(url, {
+  // L'URL du flux est saisie par l'utilisateur : protection SSRF obligatoire,
+  // redirections comprises (le contenu récupéré lui est ensuite affiché).
+  const res = await safeFetch(url, {
     headers: {
       "User-Agent": "Loopflo RSS Reader/1.0",
       "Accept": "application/rss+xml, application/xml, application/atom+xml, text/xml, */*",
@@ -79,7 +83,8 @@ export async function fetchRSSFeed(url: string): Promise<RSSItem[]> {
 
   if (!res.ok) throw new Error(`HTTP ${res.status} pour ${url}`);
 
-  const xml = await res.text();
+  // Limite à 5 Mo : un flux RSS légitime est bien plus petit.
+  const xml = (await res.text()).slice(0, 5_000_000);
   const items = parseItems(xml);
   return items.slice(0, 20);
 }
