@@ -290,7 +290,7 @@ function NodeControls({ onDelete, onConfigure, onToggle, collapsed, configured }
   collapsed: boolean; configured: boolean;
 }) {
   const btn = (bg: string, onClick: (e: React.MouseEvent) => void, title: string, icon: React.ReactNode) => (
-    <button onClick={e => { e.stopPropagation(); onClick(e); }} title={title}
+    <button type="button" onClick={e => { e.stopPropagation(); onClick(e); }} title={title} aria-label={title}
       style={{ width:13, height:13, borderRadius:"50%", background:bg, border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", padding:0, boxShadow:"0 1px 3px rgba(0,0,0,0.3)", transition:"transform .1s" }}
       onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.2)")}
       onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}>
@@ -298,7 +298,7 @@ function NodeControls({ onDelete, onConfigure, onToggle, collapsed, configured }
     </button>
   );
   return (
-    <div className="flowforge-node-controls" style={{ position:"absolute", top:5, left:7, display:"flex", gap:4, zIndex:20 }}>
+    <div className="flowforge-node-controls" role="toolbar" aria-label="Actions du bloc" style={{ position:"absolute", top:5, left:7, display:"flex", gap:4, zIndex:20 }}>
       {btn("#EF4444", onDelete, "Supprimer", <X size={7} color="#fff" strokeWidth={3} />)}
       {btn(configured ? "#F59E0B" : "#9CA3AF", onConfigure, "Configurer", <Settings size={7} color="#fff" strokeWidth={3} />)}
       {btn("#10B981", onToggle, collapsed ? "Agrandir" : "Réduire", collapsed
@@ -478,6 +478,15 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
       {isConnectSource && connectMode && (
         <div style={{ position:"absolute", inset:0, borderRadius:13, border:"2px solid #059669", zIndex:20, pointerEvents:"none", boxSizing:"border-box" }}/>
       )}
+      {!isMobile && (
+        <NodeControls
+          onDelete={deleteNode}
+          onConfigure={() => onConfigure && onConfigure(id)}
+          onToggle={() => setCollapsed(!collapsed)}
+          collapsed={collapsed}
+          configured={!!hasConfig}
+        />
+      )}
       {collapsed ? (
         /* Bloc réduit : icône seule, clic pour agrandir */
         <div
@@ -489,28 +498,12 @@ function CustomNode({ id, data }: { id: string; data: NodeData }) {
           <Handle type="target" position={Position.Left} style={{ width: 10, height: 10, background: "#4F46E5", border: "2px solid #fff", borderRadius: "50%" }} />
           <Handle type="source" position={Position.Right} style={{ width: 10, height: 10, background: "#4F46E5", border: "2px solid #fff", borderRadius: "50%" }} />
           <IconComponent size={16} color={color} strokeWidth={2} />
-          {hovered && (
-            <button
-              onClick={e => { e.stopPropagation(); deleteNode(); }}
-              title="Supprimer"
-              style={{ position: "absolute", top: -8, right: -8, width: 18, height: 18, borderRadius: "50%", background: "#EF4444", border: "2px solid #fff", color: "#fff", fontSize: 10, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1 }}
-            >×</button>
-          )}
         </div>
       ) : (
         /* Bloc normal */
         <div className="flowforge-node-card" style={{ background: `linear-gradient(155deg, var(--c-node-bg) 0%, ${bg}60 100%)`, backdropFilter: "blur(32px) saturate(200%)", WebkitBackdropFilter: "blur(32px) saturate(200%)", border: `1.5px solid ${hasConfig ? color : "var(--c-border)"}`, borderRadius: 13, padding: "12px 16px", minWidth: 200, boxShadow: `0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06), inset 0 1.5px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.04), inset 1px 0 0 rgba(255,255,255,0.7)`, fontFamily: "'Plus Jakarta Sans', sans-serif", position: "relative" }}>
           <Handle type="target" position={Position.Left} style={{ width: 10, height: 10, background: "#4F46E5", border: "2px solid #fff", borderRadius: "50%" }} />
           <Handle type="source" position={Position.Right} style={{ width: 10, height: 10, background: "#4F46E5", border: "2px solid #fff", borderRadius: "50%" }} />
-          {hovered && (
-            <NodeControls
-              onDelete={deleteNode}
-              onConfigure={() => onConfigure && onConfigure(id)}
-              onToggle={() => setCollapsed(true)}
-              collapsed={false}
-              configured={!!hasConfig}
-            />
-          )}
           <div className="flowforge-node-header" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, marginTop: hovered ? 6 : 0 }}>
             <div className="flowforge-node-icon" style={{ width: 28, height: 28, borderRadius: 7, background: bg, border: `1px solid ${border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <IconComponent size={14} color={color} strokeWidth={2} />
@@ -566,6 +559,15 @@ function ConditionNode({ id, data }: { id: string; data: NodeData }) {
       onMouseLeave={() => setHovered(false)}
       {...(isMobile ? lpHandlers : {})}
       style={{ position: "relative", touchAction: isMobile ? "none" : "auto" }}>
+      {!isMobile && (
+        <NodeControls
+          onDelete={deleteNode}
+          onConfigure={() => onConfigure && onConfigure(id)}
+          onToggle={() => setCollapsed(!collapsed)}
+          collapsed={collapsed}
+          configured={!!hasConfig}
+        />
+      )}
       <div className="flowforge-node-card flowforge-node-card--condition" style={{ background: `linear-gradient(155deg, var(--c-node-bg) 0%, ${bg}60 100%)`, backdropFilter: "blur(32px) saturate(200%)", WebkitBackdropFilter: "blur(32px) saturate(200%)", border: `1.5px solid ${hasConfig ? color : "var(--c-border)"}`, borderRadius: 13, padding: "12px 16px", minWidth: 210, boxShadow: `0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06), inset 0 1.5px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.04), inset 1px 0 0 rgba(255,255,255,0.7)`, fontFamily: "'Plus Jakarta Sans', sans-serif", position: "relative" }}>
       {/* Overlay tap-to-connect mobile : cible de connexion */}
       {connectMode && !isConnectSource && (
@@ -585,15 +587,6 @@ function ConditionNode({ id, data }: { id: string; data: NodeData }) {
       <Handle type="source" id="no" position={Position.Right} style={{ top: "68%", width: 10, height: 10, background: "#DC2626", border: "2px solid #fff", borderRadius: "50%" }} />
       <div className="flowforge-condition-output-label" style={{ position:"absolute", right:-26, top:"calc(32% - 7px)", fontSize:9, fontWeight:800, color:"#059669", pointerEvents:"none" }}>Oui</div>
       <div className="flowforge-condition-output-label" style={{ position:"absolute", right:-24, top:"calc(68% - 7px)", fontSize:9, fontWeight:800, color:"#DC2626", pointerEvents:"none" }}>Non</div>
-      {hovered && (
-        <NodeControls
-          onDelete={deleteNode}
-          onConfigure={() => onConfigure && onConfigure(id)}
-          onToggle={() => setCollapsed(!collapsed)}
-          collapsed={collapsed}
-          configured={!!hasConfig}
-        />
-      )}
       <div className="flowforge-node-header" style={{ display:"flex", alignItems:"center", gap:8, marginBottom: collapsed ? 0 : 6, marginTop: hovered ? 6 : 0 }}>
         <div className="flowforge-node-icon" style={{ width:28, height:28, borderRadius:7, background:bg, border:`1px solid ${border}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
           <GitBranch size={14} color={color} strokeWidth={2} />
@@ -2236,12 +2229,12 @@ function WorkflowEditor() {
           <button
             className="editor-theme-toggle"
             onClick={toggleEditorTheme}
-            aria-label={editorTheme === "flow" ? "Revenir au thème verre" : "Activer le thème n8n"}
+            aria-label={editorTheme === "flow" ? "Activer le thème n8n" : "Activer le thème Flow"}
             aria-pressed={editorTheme === "flow"}
-            title={editorTheme === "flow" ? "Revenir au thème verre" : "Activer le thème n8n"}
+            title={editorTheme === "flow" ? "Activer le thème n8n" : "Activer le thème Flow"}
             style={{ display:"flex", alignItems:"center", gap:".35rem", fontSize:".75rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", padding:".45rem .65rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit" }}
           >
-            <Palette size={13} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème verre"}
+            <Palette size={13} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème Flow"}
           </button>
           <button onClick={() => { setShowFRModal(true); setFrSent(false); }} title="Suggérer une fonctionnalité" style={{ display:"flex", alignItems:"center", fontSize:".75rem", fontWeight:500, background:"transparent", border:"none", color:"rgba(107,114,128,0.6)", padding:".5rem .5rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit", letterSpacing:".01em" }}>
             Suggestion
@@ -2267,7 +2260,7 @@ function WorkflowEditor() {
             </button>
           )}
           <button onClick={() => { toggleEditorTheme(); setMobileActionsOpen(false); }} aria-pressed={editorTheme === "flow"} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
-            <Palette size={14} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème verre"}
+            <Palette size={14} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème Flow"}
           </button>
           <button onClick={() => { setMobileActionsOpen(false); setShowTutorial(true); }} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
             <HelpCircle size={14} strokeWidth={2} /> Tutoriel
