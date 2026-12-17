@@ -96,8 +96,16 @@ export async function PATCH(
   let webhookSecret = null;
 
   if (active) {
-    const existing = await pool.query("SELECT webhook_secret FROM workflows WHERE id = $1", [id]);
-    if (!existing.rows[0]?.webhook_secret) {
+    // Le filtre user_id est indispensable : sans lui, n'importe quel compte
+    // récupérerait le secret webhook d'un workflow qui ne lui appartient pas.
+    const existing = await pool.query(
+      "SELECT webhook_secret FROM workflows WHERE id = $1 AND user_id = $2",
+      [id, user.rows[0].id]
+    );
+    if (existing.rows.length === 0) {
+      return NextResponse.json({ error: "Workflow introuvable." }, { status: 404 });
+    }
+    if (!existing.rows[0].webhook_secret) {
       webhookSecret = crypto.randomBytes(16).toString("hex");
       await pool.query(
         "UPDATE workflows SET active = $1, webhook_secret = $2 WHERE id = $3 AND user_id = $4",

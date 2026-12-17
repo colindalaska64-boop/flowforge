@@ -78,7 +78,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
             ${enteteMarque(24)}
           </div>
           <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:32px;">
-            <h1 style="font-size:22px;font-weight:800;color:#0A0A0A;margin:0 0 16px;">Bienvenue ${name} !</h1>
+            <h1 style="font-size:22px;font-weight:800;color:#0A0A0A;margin:0 0 16px;">Bienvenue ${echapper(name)} !</h1>
             <p style="font-size:15px;color:#6B7280;line-height:1.7;margin:0 0 24px;">
               Votre compte Loopflo est créé. Automatisez vos workflows dès maintenant.
             </p>
@@ -106,8 +106,8 @@ export async function sendWorkflowEmail(to: string, subject: string, body: strin
           ${enteteMarque(18)}
         </div>
         <div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:24px;">
-          <h2 style="font-size:18px;font-weight:700;color:#0A0A0A;margin:0 0 12px;">${subject}</h2>
-          <p style="font-size:14px;color:#374151;line-height:1.7;white-space:pre-wrap;">${body}</p>
+          <h2 style="font-size:18px;font-weight:700;color:#0A0A0A;margin:0 0 12px;">${echapper(subject)}</h2>
+          <p style="font-size:14px;color:#374151;line-height:1.7;white-space:pre-wrap;">${echapper(body)}</p>
         </div>
         <p style="font-size:11px;color:#D1D5DB;margin-top:16px;text-align:center;">Envoyé automatiquement par Loopflo</p>
       </div>
@@ -122,7 +122,7 @@ export async function sendWorkflowErrorAlert(
 ) {
   try {
     const errorList = errors.map(e =>
-      `<li style="margin-bottom:8px;"><strong>${e.node}</strong> : ${e.error}</li>`
+      `<li style="margin-bottom:8px;"><strong>${echapper(e.node)}</strong> : ${echapper(e.error)}</li>`
     ).join("");
 
     await getResend().emails.send({
@@ -140,7 +140,7 @@ export async function sendWorkflowErrorAlert(
             </div>
             <h1 style="font-size:20px;font-weight:800;color:#0A0A0A;margin:0 0 8px;">Votre workflow a rencontré une erreur</h1>
             <p style="font-size:14px;color:#6B7280;margin:0 0 20px;">
-              Le workflow <strong style="color:#0A0A0A;">${workflowName}</strong> s'est exécuté mais certains nœuds ont échoué.
+              Le workflow <strong style="color:#0A0A0A;">${echapper(workflowName)}</strong> s'est exécuté mais certains nœuds ont échoué.
             </p>
             <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:16px 20px;margin-bottom:20px;">
               <p style="font-size:13px;font-weight:700;color:#991B1B;margin:0 0 10px;">Nœuds en erreur :</p>
@@ -218,9 +218,9 @@ export async function sendBugReportToAdmin(
     const resultRows = Array.isArray(results)
       ? (results as { node: string; status: string; error?: string }[])
           .map(r => `<tr>
-            <td style="padding:7px 10px;font-size:13px;border-bottom:1px solid #F3F4F6;">${r.node}</td>
+            <td style="padding:7px 10px;font-size:13px;border-bottom:1px solid #F3F4F6;">${echapper(r.node)}</td>
             <td style="padding:7px 10px;font-size:13px;font-weight:700;border-bottom:1px solid #F3F4F6;color:${r.status === "error" ? "#DC2626" : r.status === "success" ? "#059669" : "#6B7280"};">${r.status === "error" ? "Erreur" : r.status === "success" ? "OK" : "Ignoré"}</td>
-            <td style="padding:7px 10px;font-size:12px;color:#6B7280;border-bottom:1px solid #F3F4F6;">${r.error || ""}</td>
+            <td style="padding:7px 10px;font-size:12px;color:#6B7280;border-bottom:1px solid #F3F4F6;">${echapper(r.error || "")}</td>
           </tr>`).join("")
       : "";
 
@@ -237,10 +237,10 @@ export async function sendBugReportToAdmin(
           <div style="background:#fff;border:1px solid #FECACA;border-radius:14px;padding:24px;margin-bottom:14px;">
             <h2 style="font-size:16px;font-weight:800;color:#0A0A0A;margin:0 0 6px;">Signalement de bug utilisateur</h2>
             <p style="font-size:13px;color:#6B7280;margin:0 0 18px;">
-              Workflow : <strong style="color:#0A0A0A;">${workflowName}</strong><br>
-              Utilisateur : <strong style="color:#0A0A0A;">${userEmail}</strong>
+              Workflow : <strong style="color:#0A0A0A;">${echapper(workflowName)}</strong><br>
+              Utilisateur : <strong style="color:#0A0A0A;">${echapper(userEmail)}</strong>
             </p>
-            ${description ? `<div style="background:#FEF9C3;border:1px solid #FDE68A;border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:13px;color:#92400E;line-height:1.6;">${description}</div>` : ""}
+            ${description ? `<div style="background:#FEF9C3;border:1px solid #FDE68A;border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:13px;color:#92400E;line-height:1.6;">${echapper(description)}</div>` : ""}
             <h3 style="font-size:12px;font-weight:700;color:#374151;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;">Résultats du test</h3>
             <table style="width:100%;border-collapse:collapse;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;font-family:'Helvetica Neue',sans-serif;">
               <thead>
@@ -289,16 +289,16 @@ export async function sendFeatureSuggestionToAdmin(
             <div style="width:36px;height:36px;border-radius:8px;background:#EEF2FF;border:1px solid #C7D2FE;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:18px;">💡</div>
             <h2 style="font-size:16px;font-weight:800;color:#0A0A0A;margin:0 0 6px;">L'IA a indiqué une fonctionnalité non disponible</h2>
             <p style="font-size:13px;color:#6B7280;margin:0 0 20px;">
-              Workflow : <strong style="color:#0A0A0A;">${workflowName}</strong> · Bloc : <strong style="color:#4F46E5;">${blockName}</strong><br>
-              Utilisateur : <strong style="color:#0A0A0A;">${userEmail}</strong>
+              Workflow : <strong style="color:#0A0A0A;">${echapper(workflowName)}</strong> · Bloc : <strong style="color:#4F46E5;">${echapper(blockName)}</strong><br>
+              Utilisateur : <strong style="color:#0A0A0A;">${echapper(userEmail)}</strong>
             </p>
             <div style="margin-bottom:16px;">
               <p style="font-size:11px;font-weight:700;color:#6B7280;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;">Prompt envoyé à l'IA</p>
-              <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:12px 14px;font-size:13px;color:#374151;line-height:1.6;white-space:pre-wrap;">${prompt}</div>
+              <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:12px 14px;font-size:13px;color:#374151;line-height:1.6;white-space:pre-wrap;">${echapper(prompt)}</div>
             </div>
             <div>
               <p style="font-size:11px;font-weight:700;color:#6B7280;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;">Réponse IA (fonctionnalité détectée comme manquante)</p>
-              <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:8px;padding:12px 14px;font-size:13px;color:#374151;line-height:1.6;white-space:pre-wrap;">${aiResponse}</div>
+              <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:8px;padding:12px 14px;font-size:13px;color:#374151;line-height:1.6;white-space:pre-wrap;">${echapper(aiResponse)}</div>
             </div>
           </div>
           <p style="font-size:11px;color:#D1D5DB;margin-top:16px;text-align:center;">Loopflo · Détection automatique des fonctionnalités manquantes</p>
@@ -440,12 +440,13 @@ export function detecterCategorieSupport(sujet: string, message: string): Catego
   return CATEGORIES.find(c => c.motsCles.some(mot => texte.includes(mot))) || CATEGORIE_DEFAUT;
 }
 
-function echapper(texte: string): string {
-  return texte
+function echapper(texte: unknown): string {
+  return String(texte ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 /**

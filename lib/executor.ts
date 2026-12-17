@@ -6,7 +6,8 @@ import { checkAndRecordAiBlock } from "./ai-limits";
 import { google } from "googleapis";
 import { Client } from "@notionhq/client";
 import crypto from "crypto";
-import { assertNoSSRF } from "./ssrf";
+import { safeFetch } from "./ssrf";
+import { checkEmailLimit, recordEmailSend } from "./email-limits";
 
 // ── Secret scrubber ────────────────────────────────────────────────────────
 // Masque les secrets dans les messages d'erreur avant qu'ils n'atteignent les logs.
@@ -555,6 +556,41 @@ function interpolate(template: string, data: Record<string, unknown>): string {
   });
 }
 
+const MAX_DESTINATAIRES_LOOPFLO = 10;
+
+/**
+ * Envoi d'email depuis le domaine Loopflo (Resend), quand l'utilisateur n'a
+ * pas branché son propre Gmail / Resend.
+ *
+ * C'est notre réputation d'expéditeur qui est en jeu : sans garde-fou, un
+ * compte gratuit pouvait envoyer des emails illimités à n'importe qui
+ * (spam, phishing signé Loopflo). On impose donc le quota mensuel du plan
+ * et un nombre maximal de destinataires par envoi.
+ */
+async function envoyerViaLoopflo(ownerEmail: string | undefined, to: string, subject: string, body: string) {
+  const proprietaire = (ownerEmail || "").trim();
+  if (!proprietaire) throw new Error("Envoi refusé : propriétaire du workflow inconnu.");
+
+  const destinataires = to.split(/[,;]/).map(s => s.trim()).filter(Boolean);
+  if (destinataires.length === 0) throw new Error("Aucun destinataire.");
+  if (destinataires.length > MAX_DESTINATAIRES_LOOPFLO) {
+    throw new Error(`Maximum ${MAX_DESTINATAIRES_LOOPFLO} destinataires par envoi via Loopflo. Connectez votre propre Gmail ou Resend pour davantage.`);
+  }
+
+  const userRes = await pool.query("SELECT id, plan FROM users WHERE email = $1", [proprietaire]);
+  const user = userRes.rows[0];
+  if (!user) throw new Error("Envoi refusé : compte introuvable.");
+
+  for (const destinataire of destinataires) {
+    const { allowed } = await checkEmailLimit(user.id, user.plan || "free");
+    if (!allowed) {
+      throw new Error("Quota mensuel d'emails envoyés via Loopflo atteint. Connectez votre propre Gmail ou Resend dans Paramètres → Connexions.");
+    }
+    await sendWorkflowEmail(destinataire, subject, body);
+    await recordEmailSend(user.id);
+  }
+}
+
 async function executeNode(
   node: WorkflowNode,
   triggerData: Record<string, unknown>,
@@ -746,7 +782,7 @@ async function executeNode(
           sent.push(to);
         } else {
           // Fallback : envoi via sendWorkflowEmail (Loopflo)
-          await sendWorkflowEmail(to, subject, body);
+          await envoyerViaLoopflo(workflowMeta.userEmail, to, subject, body);
           sent.push(to);
         }
       } catch (e) {
@@ -795,7 +831,7 @@ async function executeNode(
           const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: connections.gmail.email, pass: connections.gmail.app_password } });
           await transporter.sendMail({ from: `Loopflo <${connections.gmail.email}>`, to, subject, text: message });
         } else {
-          await sendWorkflowEmail(to, subject, message);
+          await envoyerViaLoopflo(workflowMeta.userEmail, to, subject, message);
         }
         sent.push("Email");
       } catch (e) { errors.push(`Email: ${e}`); }
@@ -805,8 +841,7 @@ async function executeNode(
       try {
         const url = config.slack_webhook || connections.slack?.webhook_url;
         if (!url) throw new Error("webhook manquant");
-        await assertNoSSRF(url);
-        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: message }) });
+        const r = await safeFetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: message }) });
         if (!r.ok) throw new Error(`status ${r.status}`);
         sent.push("Slack");
       } catch (e) { errors.push(`Slack: ${e}`); }
@@ -816,8 +851,7 @@ async function executeNode(
       try {
         const url = config.discord_webhook;
         if (!url) throw new Error("webhook manquant");
-        await assertNoSSRF(url);
-        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: message, username: "Loopflo" }) });
+        const r = await safeFetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: message, username: "Loopflo" }) });
         if (!r.ok) throw new Error(`status ${r.status}`);
         sent.push("Discord");
       } catch (e) { errors.push(`Discord: ${e}`); }
@@ -912,15 +946,13 @@ async function executeNode(
         const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: connections.gmail.email, pass: connections.gmail.app_password } });
         await transporter.sendMail({ from: `Loopflo <${connections.gmail.email}>`, to: recipient, subject: "Réponse automatique", text: generated });
       } else {
-        await sendWorkflowEmail(recipient, "Réponse automatique", generated);
+        await envoyerViaLoopflo(workflowMeta.userEmail, recipient, "Réponse automatique", generated);
       }
     } else if (channel === "Slack") {
-      await assertNoSSRF(recipient);
-      const r = await fetch(recipient, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: generated }) });
+      const r = await safeFetch(recipient, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: generated }) });
       if (!r.ok) throw new Error(`Slack status ${r.status}`);
     } else if (channel === "Discord") {
-      await assertNoSSRF(recipient);
-      const r = await fetch(recipient, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: generated, username: "Loopflo" }) });
+      const r = await safeFetch(recipient, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: generated, username: "Loopflo" }) });
       if (!r.ok) throw new Error(`Discord status ${r.status}`);
     }
 
@@ -994,7 +1026,7 @@ async function executeNode(
         [format === "HTML" ? "html" : "text"]: body,
       });
     } else {
-      await sendWorkflowEmail(to, subject, body);
+      await envoyerViaLoopflo(workflowMeta.userEmail, to, subject, body);
     }
     return { message: `Email envoyé à ${toList.length > 1 ? `${toList.length} destinataires` : to}` };
   }
@@ -1150,9 +1182,8 @@ async function executeNode(
     }
 
     // SSRF protection — bloque les requêtes vers IPs privées / métadonnées cloud
-    await assertNoSSRF(url);
 
-    const res = await fetch(url, { method, headers, body });
+    const res = await safeFetch(url, { method, headers, body });
     const responseText = await res.text();
     let responseBody: Record<string, unknown> = {};
     try { responseBody = JSON.parse(responseText); } catch { /* pas du JSON */ }
@@ -1168,8 +1199,7 @@ async function executeNode(
     const message = interpolate(config.message || JSON.stringify(triggerData), triggerData);
     const channel = config.channel || "#general";
 
-    await assertNoSSRF(webhookUrl);
-    const slackRes = await fetch(webhookUrl, {
+    const slackRes = await safeFetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: `*${channel}* — ${message}` }),
@@ -1244,7 +1274,7 @@ async function executeNode(
       let englishPrompt = fullPrompt;
       try {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(fullPrompt)}`;
-        const r = await fetch(url);
+        const r = await safeFetch(url);
         if (r.ok) {
           const data = await r.json() as [[string, string][]];
           englishPrompt = data[0].map((chunk) => chunk[0]).join("") || fullPrompt;
@@ -1517,8 +1547,7 @@ DEMANDE : ${prompt}`;
     const message = interpolate(config.message || JSON.stringify(triggerData), triggerData);
     const username = config.username || "Loopflo";
 
-    await assertNoSSRF(webhookUrl);
-    const discordRes = await fetch(webhookUrl, {
+    const discordRes = await safeFetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content: message, username }),
@@ -2063,7 +2092,7 @@ DEMANDE : ${prompt}`;
       .map(([k, v]) => `${encodeURIComponent(k)}="${encodeURIComponent(v)}"`)
       .join(", ");
 
-    const tweetRes = await fetch(url, {
+    const tweetRes = await safeFetch(url, {
       method: "POST",
       headers: { "Authorization": authHeader, "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
@@ -2185,16 +2214,15 @@ DEMANDE : ${prompt}`;
     if (!videoUrl) return { message: "YouTube — URL de la vidéo manquante (config: video_url)" };
 
     // SSRF — videoUrl est fourni par l'utilisateur et téléchargé côté serveur
-    await assertNoSSRF(videoUrl);
 
     // 2. Télécharger la vidéo (max 100MB pour éviter timeout)
-    const headRes = await fetch(videoUrl, { method: "HEAD" }).catch(() => null);
+    const headRes = await safeFetch(videoUrl, { method: "HEAD" }).catch(() => null);
     const size = Number(headRes?.headers.get("content-length") || 0);
     if (size > 100 * 1024 * 1024) {
       throw new Error(`Vidéo trop volumineuse (${Math.round(size / 1024 / 1024)}MB > 100MB). Réduisez la taille ou utilisez un service de stockage dédié.`);
     }
 
-    const videoRes = await fetch(videoUrl);
+    const videoRes = await safeFetch(videoUrl, { signal: AbortSignal.timeout(120_000) });
     if (!videoRes.ok) throw new Error(`Impossible de télécharger la vidéo: ${videoRes.status}`);
     const videoBuffer = Buffer.from(await videoRes.arrayBuffer());
     const contentType = videoRes.headers.get("content-type") || "video/mp4";
