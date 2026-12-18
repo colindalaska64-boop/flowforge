@@ -37,9 +37,12 @@ const nextConfig: NextConfig = {
   async headers() {
     // CSP : on autorise explicitement les domaines nécessaires (GTM, GA4, etc.)
     // unsafe-inline requis pour les styles React + JSON-LD inline
+    // En développement, Next.js a besoin d'eval (rechargement à chaud) :
+    // sans 'unsafe-eval', la page reste blanche en local. Jamais autorisé en production.
+    const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com",
+      `script-src 'self' 'unsafe-inline'${devEval} https://www.googletagmanager.com https://www.google-analytics.com`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
