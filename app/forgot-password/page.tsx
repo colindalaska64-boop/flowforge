@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Logo from "@/components/Logo";
 
 export default function ForgotPasswordPage() {
@@ -7,16 +7,23 @@ export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // Relit le champ à l'envoi : le remplissage automatique ne déclenche pas toujours onChange.
+  const emailRef = useRef<HTMLInputElement>(null);
 
   async function handleSubmit() {
-    if (!email) return;
+    const emailSaisi = (emailRef.current?.value ?? email).trim();
+    if (!emailSaisi) {
+      setError("Entrez votre adresse email.");
+      return;
+    }
+    setEmail(emailSaisi);
     setLoading(true);
     setError("");
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: emailSaisi }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -81,7 +88,10 @@ export default function ForgotPasswordPage() {
                   Email
                 </label>
                 <input
+                  ref={emailRef}
                   type="email"
+                  name="email"
+                  autoComplete="email"
                   className="input glass-input"
                   placeholder="votre@email.com"
                   value={email}
@@ -98,7 +108,7 @@ export default function ForgotPasswordPage() {
 
               <button
                 onClick={handleSubmit}
-                disabled={loading || !email}
+                disabled={loading}
                 className="btn-primary"
                 style={{ width:"100%", padding:".85rem", fontSize:".9rem", fontFamily:"inherit", marginBottom:"1rem" }}
               >
