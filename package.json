@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@auth/pg-adapter": "^1.11.3",
-    "@notionhq/client": "^5.32.0",
+    "@notionhq/client": "^5.34.0",
     "@vercel/blob": "^2.9.0",
     "@xyflow/react": "^12.12.1",
     "bcryptjs": "^3.0.3",
@@ -26,7 +26,7 @@
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "resend": "^6.40.1"
+    "resend": "^6.41.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
