@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
@@ -32,16 +32,27 @@ export default function LoginPage() {
   const [unbanMsg, setUnbanMsg] = useState("");
   const [unbanSent, setUnbanSent] = useState(false);
   const [unbanLoading, setUnbanLoading] = useState(false);
+  // Le remplissage automatique du navigateur ne déclenche pas toujours onChange :
+  // on relit donc les champs eux-mêmes au moment de l'envoi.
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   async function handleSubmit() {
-    if (!email || !password) return;
+    const emailSaisi = (emailRef.current?.value ?? email).trim();
+    const motDePasse = passwordRef.current?.value ?? password;
+    if (!emailSaisi || !motDePasse) {
+      setError("Entrez votre email et votre mot de passe.");
+      return;
+    }
+    setEmail(emailSaisi);
+    setPassword(motDePasse);
     setLoading(true);
     setError("");
     setIsBanned(false);
 
     const res = await signIn("credentials", {
-      email,
-      password,
+      email: emailSaisi,
+      password: motDePasse,
       redirect: false,
     });
 
@@ -129,7 +140,10 @@ export default function LoginPage() {
                 Email
               </label>
               <input
+                ref={emailRef}
                 type="email"
+                name="email"
+                autoComplete="email"
                 className="input glass-input"
                 placeholder="votre@email.com"
                 value={email}
@@ -149,7 +163,10 @@ export default function LoginPage() {
               </div>
               <div style={{ position:"relative" }}>
                 <input
+                  ref={passwordRef}
                   type={showPassword ? "text" : "password"}
+                  name="password"
+                  autoComplete="current-password"
                   className="input glass-input"
                   placeholder="••••••••"
                   value={password}
@@ -157,6 +174,8 @@ export default function LoginPage() {
                   onKeyDown={e => e.key === "Enter" && handleSubmit()}
                 />
                 <button
+                  type="button"
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                   onClick={() => setShowPassword(!showPassword)}
                   style={{ position:"absolute", right:".75rem", top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", padding:0, display:"flex", alignItems:"center" }}
                 >
@@ -210,7 +229,7 @@ export default function LoginPage() {
 
             <button
               onClick={handleSubmit}
-              disabled={loading || !email || !password}
+              disabled={loading}
               className="btn-primary"
               style={{ width:"100%", padding:".85rem", fontSize:".9rem", fontFamily:"inherit", marginBottom:"1.25rem" }}
             >
