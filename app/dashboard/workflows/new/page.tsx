@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useState, useEffect, useRef, createContext, useContext } from "react";
+import { useSession } from "next-auth/react";
 import {
   ReactFlow, MiniMap, Controls, Background, useNodesState, useEdgesState,
   addEdge, BackgroundVariant, Handle, Position, useReactFlow, ReactFlowProvider,
@@ -1677,6 +1678,8 @@ function AiChat({ onClose, onGenerate, hasNodes, onSave }: {
 // ============ ÉDITEUR PRINCIPAL ============
 
 function WorkflowEditor() {
+  const { data: session } = useSession();
+  const isAdmin = (session?.user as { isAdmin?: boolean })?.isAdmin === true;
   const [editorTheme, setEditorTheme] = useState<EditorTheme>("glass");
   const [userPlan, setUserPlan] = useState<string>("free");
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -2226,16 +2229,18 @@ function WorkflowEditor() {
               {testing ? "Test..." : testResult || "Tester"}
             </button>
           )}
-          <button
-            className="editor-theme-toggle"
-            onClick={toggleEditorTheme}
-            aria-label={editorTheme === "flow" ? "Activer le thème n8n" : "Activer le thème Flow"}
-            aria-pressed={editorTheme === "flow"}
-            title={editorTheme === "flow" ? "Activer le thème n8n" : "Activer le thème Flow"}
-            style={{ display:"flex", alignItems:"center", gap:".35rem", fontSize:".75rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", padding:".45rem .65rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit" }}
-          >
-            <Palette size={13} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème Flow"}
-          </button>
+          {isAdmin && (
+            <button
+              className="editor-theme-toggle"
+              onClick={toggleEditorTheme}
+              aria-label={editorTheme === "flow" ? "Activer le thème n8n" : "Activer le thème Flow"}
+              aria-pressed={editorTheme === "flow"}
+              title={editorTheme === "flow" ? "Activer le thème n8n" : "Activer le thème Flow"}
+              style={{ display:"flex", alignItems:"center", gap:".35rem", fontSize:".75rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", padding:".45rem .65rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit" }}
+            >
+              <Palette size={13} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème Flow"}
+            </button>
+          )}
           <button onClick={() => { setShowFRModal(true); setFrSent(false); }} title="Suggérer une fonctionnalité" style={{ display:"flex", alignItems:"center", fontSize:".75rem", fontWeight:500, background:"transparent", border:"none", color:"rgba(107,114,128,0.6)", padding:".5rem .5rem", borderRadius:9, cursor:"pointer", fontFamily:"inherit", letterSpacing:".01em" }}>
             Suggestion
           </button>
@@ -2259,9 +2264,11 @@ function WorkflowEditor() {
               {testing ? <Loader2 size={14} strokeWidth={2} /> : <Play size={14} strokeWidth={2} />} {testing ? "Test..." : "Tester"}
             </button>
           )}
-          <button onClick={() => { toggleEditorTheme(); setMobileActionsOpen(false); }} aria-pressed={editorTheme === "flow"} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
-            <Palette size={14} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème Flow"}
-          </button>
+          {isAdmin && (
+            <button onClick={() => { toggleEditorTheme(); setMobileActionsOpen(false); }} aria-pressed={editorTheme === "flow"} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
+              <Palette size={14} strokeWidth={2} /> {editorTheme === "flow" ? "Thème n8n" : "Thème Flow"}
+            </button>
+          )}
           <button onClick={() => { setMobileActionsOpen(false); setShowTutorial(true); }} style={{ display:"flex", alignItems:"center", gap:".5rem", width:"100%", padding:".65rem .75rem", borderRadius:9, fontSize:".82rem", fontWeight:600, background:"var(--c-card)", border:"1px solid var(--c-border)", color:"var(--c-text2)", cursor:"pointer", fontFamily:"inherit" }}>
             <HelpCircle size={14} strokeWidth={2} /> Tutoriel
           </button>

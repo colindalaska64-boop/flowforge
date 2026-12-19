@@ -96,6 +96,7 @@ export const authOptions: NextAuthOptions = {
             name: user.name,
             plan: user.plan,
             sessionToken,
+            isAdmin: user.is_admin,
           };
         } catch (e) {
           // Laisser passer les erreurs métier (user_banned) pour que Next-Auth les transmette au client
@@ -148,10 +149,11 @@ export const authOptions: NextAuthOptions = {
         if (account?.provider === 'google') {
           // Fetch plan and sessionToken from DB for Google users
           try {
-            const result = await pool.query('SELECT plan, session_token FROM users WHERE email = $1', [user.email]);
+            const result = await pool.query('SELECT plan, session_token, is_admin FROM users WHERE email = $1', [user.email]);
             if (result.rows.length > 0) {
               token.plan = result.rows[0].plan;
               token.sessionToken = result.rows[0].session_token;
+              token.isAdmin = result.rows[0].is_admin;
             }
           } catch {
             token.plan = 'free';
@@ -159,6 +161,7 @@ export const authOptions: NextAuthOptions = {
         } else {
           token.plan = (user as { plan?: string }).plan;
           token.sessionToken = (user as { sessionToken?: string }).sessionToken;
+          token.isAdmin = (user as { isAdmin?: boolean }).isAdmin;
         }
       }
       return token;
@@ -168,7 +171,7 @@ export const authOptions: NextAuthOptions = {
       if (session.user?.email) {
         try {
           const result = await pool.query(
-            'SELECT plan, banned, session_token FROM users WHERE email = $1',
+            'SELECT plan, banned, session_token, is_admin FROM users WHERE email = $1',
             [session.user.email]
           );
           if (result.rows.length > 0) {
@@ -178,9 +181,11 @@ export const authOptions: NextAuthOptions = {
               return { ...session, user: undefined };
             }
             (session.user as { plan?: string }).plan = row.plan;
+            (session.user as { isAdmin?: boolean }).isAdmin = row.is_admin;
           }
         } catch {
           (session.user as { plan?: string }).plan = token.plan as string;
+          (session.user as { isAdmin?: boolean }).isAdmin = token.isAdmin as boolean;
         }
       }
       return session;
