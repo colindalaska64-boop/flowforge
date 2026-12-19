@@ -32,16 +32,24 @@ export async function POST(req: NextRequest) {
     const userEmail = session.user?.email || "inconnu";
     const userName = session.user?.name || "inconnu";
 
-    await sendWorkflowEmail(
-      "loopflo.contact@gmail.com",
-      `[Support] ${subject}`,
-      `De : ${userName} (${userEmail})\n\n${message}`
-    );
-
-    await pool.query(
+    // On enregistre d'abord la demande : elle reste visible dans le panel admin
+    // même si l'email au support échoue.
+    const enregistre = await pool.query(
       "INSERT INTO support_messages (email, subject, message) VALUES ($1, $2, $3)",
       [userEmail, subject, message]
-    ).catch(() => {}); // silencieux si la table n'existe pas encore
+    ).then(() => true, () => false);
+
+    try {
+      await sendWorkflowEmail(
+        "loopflo.contact@gmail.com",
+        `[Support] ${subject}`,
+        `De : ${userName} (${userEmail})\n\n${message}`
+      );
+    } catch (err) {
+      console.error("SUPPORT EMAIL ERROR:", err);
+      // Ni enregistrée ni envoyée : l'utilisateur doit réessayer.
+      if (!enregistre) throw err;
+    }
 
     // Accusé de réception automatique, adapté au type de demande et au plan.
     // Ne doit jamais faire échouer l'envoi du message au support : si Resend
