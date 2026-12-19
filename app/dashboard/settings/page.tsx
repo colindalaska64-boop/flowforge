@@ -841,7 +841,7 @@ export default function SettingsPage() {
               <label className="set-switch">
                 <input
                   type="checkbox"
-                  checked={editorTheme === "flow"}
+                  checked={editorTheme !== "flow"}
                   onChange={toggleEditorTheme}
                   aria-label={editorTheme === "flow" ? "Désactiver le thème n8n" : "Activer le thème n8n"}
                 />
