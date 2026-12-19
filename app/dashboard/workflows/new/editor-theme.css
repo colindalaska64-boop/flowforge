@@ -21,7 +21,8 @@
 
 .editor-canvas[data-editor-theme="flow"],
 .editor-canvas[data-editor-theme="flow"] .react-flow {
-  background: #f8fafc;
+  /* n8n canvas light : --color--neutral-125 = hsl(0 0% 96%) */
+  background: #f5f5f5;
 }
 
 .editor-canvas[data-editor-theme="flow"] .flowforge-node {
@@ -49,15 +50,16 @@
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1.5px solid #d4d4d8 !important;
-  border-radius: 7px !important;
-  box-shadow: 0 1px 3px rgb(15 23 42 / 12%) !important;
+  /* n8n CanvasNodeDefault : border 1.5px noir à 10%, radius var(--radius--lg)=1rem, pas de box-shadow */
+  border: 1.5px solid rgb(0 0 0 / 10%) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
   color: #18181b;
 }
 
 .editor-canvas[data-editor-theme="flow"] .flowforge-node--trigger .flowforge-node-card {
-  border-top-left-radius: 34px !important;
-  border-bottom-left-radius: 34px !important;
+  /* n8n trigger : border-radius 36px 16px 16px 36px (grande arrondie à gauche) */
+  border-radius: 36px 16px 16px 36px !important;
 }
 
 .editor-canvas[data-editor-theme="flow"] .flowforge-node-header {
@@ -163,27 +165,35 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  margin-top: 5px;
+  margin-top: 8px;
+  gap: 4px;
   text-align: center;
   pointer-events: none;
 }
 
 .editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-title {
+  /* n8n .label : font-size--md (1rem), weight medium, line-height--sm, clamp 2 lignes */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   max-width: 100%;
-  color: #27272a;
-  font-size: 12px;
+  overflow: hidden;
+  color: #171717;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 16px;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-description,
 .editor-canvas[data-editor-theme="flow"] .flowforge-node-caption-config {
+  /* n8n .subtitle : font-size--xs (0.8125rem), color--text--tint-1 (neutral-600), ellipsis */
   max-width: 100%;
   overflow: hidden;
-  color: #71717a;
-  font-size: 10px;
-  line-height: 14px;
+  color: #737373;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -206,17 +216,47 @@
 }
 
 .editor-canvas[data-editor-theme="flow"] .flowforge-node-card .react-flow__handle {
-  border: 2px solid #fff !important;
-  box-shadow: 0 0 0 1px #a1a1aa;
+  /* petit cercle blanc avec fine bordure grise */
+  background: #fff !important;
+  border: 1.5px solid rgb(0 0 0 / 25%) !important;
+  box-shadow: none;
 }
 
+/* n8n selected : anneau extérieur de 6px hsla(220 47% 30% / 0.1), bordure inchangée */
 .editor-canvas[data-editor-theme="flow"] .react-flow__node.selected .flowforge-node-card {
-  border-color: #6366f1 !important;
-  box-shadow: 0 0 0 4px rgb(99 102 241 / 16%) !important;
+  box-shadow: 0 0 0 6px hsla(220, 47%, 30%, 0.1) !important;
 }
 
+/* États d'exécution n8n : bordure épaissie à 2px + couleur d'état.
+   Classes à poser sur .flowforge-node (non encore émises par le JSX). */
+.editor-canvas[data-editor-theme="flow"] .flowforge-node--success .flowforge-node-card {
+  border-width: 2px !important;
+  border-color: #00a63e !important;
+  border-color: oklch(63.2% 0.186 147.37) !important;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node--error .flowforge-node-card {
+  border-width: 2px !important;
+  border-color: #e7000b !important;
+  border-color: oklch(58.3% 0.2387 28.48) !important;
+}
+
+.editor-canvas[data-editor-theme="flow"] .flowforge-node--warning .flowforge-node-card {
+  border-width: 2px !important;
+  border-color: #b57617 !important;
+  border-color: oklch(61.78% 0.1267 70.31) !important;
+}
+
+/* n8n edges : gris oklch(0.84 0 0), trait 2px, assombri au survol */
 .editor-canvas[data-editor-theme="flow"] .react-flow__edge-path {
-  stroke: #64748b !important;
+  stroke: #cacaca !important;
+  stroke: oklch(0.84 0 0) !important;
+  stroke-width: 2px !important;
+}
+
+.editor-canvas[data-editor-theme="flow"] .react-flow__edge:hover .react-flow__edge-path {
+  stroke: #6f6f6f !important;
+  stroke: oklch(0.54 0 0) !important;
 }
 
 .editor-canvas[data-editor-theme="flow"] .react-flow__controls,

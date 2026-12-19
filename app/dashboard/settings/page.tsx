@@ -5,6 +5,7 @@ import "./settings.css";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
+import { Palette } from "lucide-react";
 
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
@@ -47,6 +48,18 @@ export default function SettingsPage() {
       .then(d => { if (d && typeof d.notifyOnError === "boolean") setNotifyOnError(d.notifyOnError); })
       .catch(() => { /* la page reste utilisable */ });
   }, []);
+
+  // Thème de l'éditeur de workflow ("glass" par défaut, "flow" = thème n8n).
+  const [editorTheme, setEditorTheme] = useState<"glass" | "flow">("glass");
+  useEffect(() => {
+    if (localStorage.getItem("loopflo-editor-theme") === "flow") setEditorTheme("flow");
+  }, []);
+
+  function toggleEditorTheme() {
+    const nextTheme = editorTheme === "flow" ? "glass" : "flow";
+    localStorage.setItem("loopflo-editor-theme", nextTheme);
+    setEditorTheme(nextTheme);
+  }
 
   async function changerNotify(valeur: boolean) {
     setNotifyOnError(valeur);
@@ -806,6 +819,37 @@ export default function SettingsPage() {
 
         {onglet === "avance" && (
           <>
+          {/* Thème de l'éditeur de workflow */}
+          <div className="glass-card" style={{ borderRadius:14, padding:"1.5rem", marginBottom:"1.5rem" }}>
+            <p style={{ fontSize:".75rem", color:"#9CA3AF", fontWeight:600, textTransform:"uppercase", letterSpacing:".06em", marginBottom:"1.25rem" }}>
+              Apparence
+            </p>
+            <div className="set-row">
+              <div style={{ display:"flex", alignItems:"flex-start", gap:".75rem" }}>
+                <div style={{ width:32, height:32, borderRadius:8, background:"#EEF2FF", border:"1px solid #C7D2FE", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                  <Palette size={16} color="#4F46E5" strokeWidth={2} />
+                </div>
+                <div>
+                  <p className="set-row-title">Thème de l&apos;éditeur de workflow</p>
+                  <p className="set-row-desc">
+                    {editorTheme === "flow"
+                      ? "Thème n8n activé — interface de l'éditeur inspirée de n8n."
+                      : "Thème Flow activé — interface glassmorphism par défaut."}
+                  </p>
+                </div>
+              </div>
+              <label className="set-switch">
+                <input
+                  type="checkbox"
+                  checked={editorTheme === "flow"}
+                  onChange={toggleEditorTheme}
+                  aria-label={editorTheme === "flow" ? "Désactiver le thème n8n" : "Activer le thème n8n"}
+                />
+                <span className="slider" />
+              </label>
+            </div>
+          </div>
+
           {/* Variables globales */}
           <div className="glass-card" style={{ borderRadius:14, padding:"1.5rem", marginBottom:"1.5rem" }}>
             <p style={{ fontSize:".75rem", color:"#9CA3AF", fontWeight:600, textTransform:"uppercase", letterSpacing:".06em", marginBottom:".5rem" }}>Variables globales</p>
