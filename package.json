@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@auth/pg-adapter": "^1.11.3",
-    "@notionhq/client": "^5.34.0",
+    "@notionhq/client": "^5.35.2",
     "@vercel/blob": "^2.9.0",
     "@xyflow/react": "^12.12.1",
     "bcryptjs": "^3.0.3",
@@ -20,13 +20,13 @@
     "groq-sdk": "^1.6.0",
     "imapflow": "^1.7.8",
     "lucide-react": "^0.577.0",
-    "next": "15.5.29",
+    "next": "15.5.31",
     "next-auth": "^4.24.15",
     "nodemailer": "^10.2.0",
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "resend": "^6.41.0"
+    "resend": "^6.48.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -37,7 +37,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.29",
+    "eslint-config-next": "15.5.31",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.12"
