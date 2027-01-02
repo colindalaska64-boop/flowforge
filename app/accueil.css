@@ -1,0 +1,294 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Page d'accueil. Aplats, une seule famille de caractères (Archivo), et la
+   ligne indigo du logo comme unique ornement. Pas de dégradé, de flou ni de
+   carte. Tout est préfixé .acc pour ne pas déborder sur l'application.
+   ────────────────────────────────────────────────────────────────────────── */
+
+html:has(.acc) { scroll-behavior: smooth; }
+
+.acc {
+  --jaune: #FFD21F;
+  --encre: #12131A;
+  --encre-2: #50525E;
+  --gris: #F0F1F4;
+  --filet: #CDCFD8;
+  --indigo: #4F46E5;
+  --marge: clamp(1.25rem, 5vw, 4.5rem);
+  background: #fff;
+  color: var(--encre);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color-scheme: light;
+}
+
+.acc a { color: inherit; text-underline-offset: .2em; }
+.acc :is(a, button, summary, input):focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+.acc section[id], .acc footer[id] { scroll-margin-top: 1rem; }
+
+.acc h2 {
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  font-weight: 700;
+  font-stretch: 88%;
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.acc h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+
+.acc-section { max-width: 84rem; margin: 0 auto; padding: clamp(4rem, 9vw, 7.5rem) var(--marge); }
+
+.acc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.acc .acc-bouton {
+  display: inline-block;
+  padding: .9rem 1.5rem;
+  background: var(--encre);
+  color: #fff;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.acc .acc-bouton:hover { background: var(--indigo); }
+.acc .acc-petit { padding: .65rem 1rem; }
+
+/* ── Haut de page ── */
+.acc-haut { background: var(--jaune); }
+
+.acc-nav {
+  position: relative;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 1.1rem var(--marge);
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  font-size: 1rem;
+  font-weight: 550;
+}
+.acc-nav > nav { display: flex; gap: 1.75rem; }
+.acc-nav a { text-decoration: none; }
+.acc-nav nav a:hover, .acc-compte a:first-child:hover { text-decoration: underline; }
+.acc-compte { margin-left: auto; display: flex; align-items: center; gap: 1.5rem; }
+.acc-menu { display: none; margin-left: auto; }
+.acc-menu summary { cursor: pointer; padding: .6rem 0; list-style: none; text-decoration: underline; text-underline-offset: .2em; }
+.acc-menu summary::-webkit-details-marker { display: none; }
+.acc-menu nav {
+  position: absolute;
+  z-index: 5;
+  inset: 100% 0 auto;
+  display: grid;
+  padding: .5rem var(--marge) 1.25rem;
+  background: var(--encre);
+  color: #fff;
+}
+.acc-menu nav a { padding: .8rem 0; font-size: 1.15rem; }
+
+.acc-hero { max-width: 84rem; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) var(--marge) clamp(3rem, 6vw, 5rem); }
+.acc-hero h1 { font-size: clamp(1.15rem, 1.7vw, 1.45rem); font-weight: 600; line-height: 1.35; }
+
+.acc-phrase {
+  margin-top: 1.1rem;
+  font-size: clamp(1.85rem, 4.6vw, 4.2rem);
+  font-weight: 700;
+  font-stretch: 84%;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+.acc-trou {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 1.05em 0 .22em;
+  background: #fff;
+  border-radius: 4px;
+  line-height: 1.16;
+}
+.acc-trou svg {
+  position: absolute;
+  right: .3em;
+  top: 50%;
+  width: .48em;
+  margin-top: -.14em;
+  fill: none;
+  stroke: var(--indigo);
+  stroke-width: 2.2;
+}
+.acc-trou select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; font-size: 1.125rem; }
+.acc-trou:hover { box-shadow: inset 0 -.07em var(--indigo); }
+.acc-trou:focus-within { outline: 4px solid var(--indigo); outline-offset: 2px; }
+
+/* La ligne : trois arrêts, puis le pointillé du logo, la boucle qui repart. */
+.acc-ligne { --trait: 8px; --arret: 36px; position: relative; margin-top: clamp(2.25rem, 4.5vw, 3.75rem); }
+.acc-ligne ol { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; }
+.acc-ligne li { position: relative; padding: calc(var(--arret) + .9rem) 1rem 0 0; }
+.acc-ligne li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((var(--arret) - var(--trait)) / 2);
+  height: var(--trait);
+  background: var(--indigo);
+}
+.acc-ligne li:last-child::before { background: repeating-linear-gradient(90deg, var(--indigo) 0 16px, transparent 16px 28px); }
+.acc-ligne li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--arret);
+  height: var(--arret);
+  box-sizing: border-box;
+  background: #fff;
+  border: var(--trait) solid var(--indigo);
+  border-radius: 50%;
+}
+.acc-ligne strong, .acc-ligne li span { display: block; }
+.acc-ligne strong { font-size: 1.2rem; line-height: 1.25; }
+.acc-passage {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--arret) / 2 - 6px);
+  left: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--encre);
+  animation: acc-passage 1.5s cubic-bezier(.6, 0, .3, 1) both;
+}
+@keyframes acc-passage { to { left: calc(200% / 3 + 12px); } }
+
+.acc-appel { margin-top: clamp(2rem, 4vw, 3rem); display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.5rem; }
+.acc-appel p { max-width: 27rem; font-size: 1rem; line-height: 1.45; }
+
+/* ── Étapes et historique ── */
+.acc-etapes > ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); margin-top: 2.5rem; }
+.acc-etapes li p { margin-top: .5rem; max-width: 24rem; color: var(--encre-2); }
+
+.acc table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+.acc-journal { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.acc .acc-journal { table-layout: fixed; }
+.acc-journal caption { text-align: left; padding-bottom: .75rem; color: var(--encre-2); }
+.acc-journal :is(th, td) { padding: .8rem 1rem .8rem 0; border-top: 1px solid var(--filet); }
+.acc-journal thead th { border-top: 2px solid var(--encre); }
+.acc-journal .acc-erreur { color: #B3180F; font-weight: 650; }
+.acc-journal .acc-ignore { color: var(--encre-2); }
+
+/* ── Index des blocs ── */
+.acc-blocs { background: var(--indigo); color: #fff; }
+.acc-index { display: grid; grid-template-columns: 1fr 2.1fr 1fr 1.25fr; gap: 2.5rem clamp(1.5rem, 3vw, 3rem); margin-top: 3rem; }
+.acc-index h3 { color: var(--jaune); margin-bottom: .75rem; }
+.acc-index ul { list-style: none; font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 550; line-height: 1.65; }
+.acc-large ul { columns: 2; column-gap: 1.5rem; }
+
+/* ── Modèles ── */
+.acc-modeles { display: grid; grid-template-columns: 2fr 3fr; gap: 2.5rem clamp(2rem, 7vw, 7rem); }
+.acc-modeles p { margin-top: 1rem; max-width: 26rem; color: var(--encre-2); }
+.acc-modeles p a { display: table; margin-top: .6rem; color: var(--indigo); font-weight: 650; }
+.acc-modeles ul { list-style: none; }
+.acc-modeles li { padding: 1.35rem 0; border-top: 1px solid var(--filet); }
+.acc-modeles li:first-child { border-top: 2px solid var(--encre); }
+.acc-modeles li strong { display: block; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.25; font-stretch: 92%; text-wrap: pretty; }
+.acc-modeles li span { display: block; margin-top: .4rem; color: var(--encre-2); }
+
+/* ── Tarifs ── */
+#pricing { padding-top: 0; }
+.acc-intro { margin-top: .9rem; max-width: 36rem; color: var(--encre-2); }
+.acc-periode { border: 0; margin: 2rem 0 1.75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+.acc-periode label { display: flex; align-items: center; gap: .55rem; padding: .35rem 0; cursor: pointer; font-weight: 600; }
+.acc-periode input { width: 1.15rem; height: 1.15rem; accent-color: var(--indigo); }
+.acc-tarifs :is(th, td) { padding: 1.25rem 1rem 1.25rem 0; border-top: 1px solid var(--filet); vertical-align: middle; }
+.acc-tarifs thead th { padding: .7rem 1rem .7rem 0; border-top: 2px solid var(--encre); font-size: .95rem; font-weight: 550; line-height: 1.3; color: var(--encre-2); vertical-align: bottom; }
+.acc-tarifs tbody tr:last-child > * { border-bottom: 1px solid var(--filet); }
+.acc-tarifs tbody th { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+.acc-tarifs tbody th small { display: block; margin-top: .2rem; font-size: .95rem; font-weight: 400; color: var(--encre-2); }
+.acc-tarifs .acc-prix { font-size: 1.75rem; font-weight: 700; font-stretch: 88%; white-space: nowrap; }
+.acc-tarifs .acc-choisir { padding-right: 0; text-align: right; }
+.acc-choisir :is(a, button) {
+  display: inline-block;
+  padding: .65rem 1rem;
+  border: 2px solid var(--encre);
+  border-radius: 4px;
+  background: none;
+  color: var(--encre);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.acc-choisir :is(a, button):hover { background: var(--encre); color: #fff; }
+
+.acc-dialogue { margin: auto; width: min(28rem, calc(100vw - 2rem)); border: 0; border-radius: 4px; color: var(--encre); background: #fff; }
+.acc-dialogue::backdrop { background: rgb(18 19 26 / .7); }
+.acc-dialogue > div { padding: 2rem; }
+.acc-dialogue p { margin: .75rem 0 1.5rem; }
+.acc-lien { margin-left: 1rem; padding: .8rem .5rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+
+/* ── Questions ── */
+.acc-faq { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem clamp(2rem, 7vw, 7rem); padding-top: 0; }
+.acc-faq details { border-top: 1px solid var(--filet); }
+.acc-faq details:first-child { border-top: 2px solid var(--encre); }
+.acc-faq summary { display: flex; justify-content: space-between; gap: 1.5rem; padding: 1.15rem 0; font-size: 1.2rem; font-weight: 650; line-height: 1.3; cursor: pointer; list-style: none; }
+.acc-faq summary::-webkit-details-marker { display: none; }
+.acc-faq summary::after { content: "+"; color: var(--indigo); font-size: 1.6rem; line-height: 1; }
+.acc-faq details[open] summary::after { content: "–"; }
+.acc-faq summary:hover { color: var(--indigo); }
+.acc-faq details p { padding: 0 2.5rem 1.5rem 0; max-width: 42rem; color: var(--encre-2); }
+
+/* ── Pied de page ── */
+.acc-pied { background: var(--encre); color: #fff; }
+.acc-pied .acc-section { padding-bottom: 4.5rem; }
+.acc-pied :is(a, button):focus-visible { outline-color: var(--jaune); }
+.acc-contact { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .75rem 2rem; font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 600; }
+.acc-contact a:first-child { color: var(--jaune); overflow-wrap: anywhere; }
+.acc-bas { margin-top: clamp(3.5rem, 8vw, 6rem); display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 1.5rem 3rem; font-size: 1rem; }
+.acc-bas nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.acc-bas nav a { text-decoration: none; color: #C9CBD6; }
+.acc-bas nav a:hover { color: #fff; text-decoration: underline; }
+.acc-bas p { color: #C9CBD6; }
+
+/* ── Écrans moyens : la grille tarifaire se déplie en fiches ── */
+@media (max-width: 1020px) {
+  .acc-nav > nav, .acc-compte { display: none; }
+  .acc-menu { display: block; }
+  .acc-index { grid-template-columns: 1fr 1fr; }
+  .acc-large { grid-row: span 2; }
+
+  .acc-tarifs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .acc-tarifs, .acc-tarifs tbody { display: block; }
+  .acc-tarifs tr { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; padding: 1.5rem 0; border-top: 1px solid var(--filet); }
+  .acc-tarifs tr:first-child { border-top: 2px solid var(--encre); }
+  .acc-tarifs tbody tr > * { padding: 0; border: 0 !important; }
+  .acc-tarifs td[data-titre] { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1rem; }
+  .acc-tarifs td[data-titre]::before { content: attr(data-titre); color: var(--encre-2); }
+  .acc-tarifs th + .acc-prix { margin-bottom: .6rem; text-align: right; }
+  .acc-tarifs .acc-choisir { grid-column: 1 / -1; margin-top: .75rem; text-align: left; }
+}
+
+@media (max-width: 720px) {
+  .acc-phrase { line-height: 1.36; }
+  .acc-etapes > ol, .acc-modeles, .acc-faq, .acc-bas { grid-template-columns: 1fr; }
+
+  /* La ligne passe à la verticale. */
+  .acc-ligne ol { grid-template-columns: 1fr; }
+  .acc-ligne li { min-height: 5rem; padding: 0 0 1.25rem calc(var(--arret) + 1rem); }
+  .acc-ligne li::before { left: calc((var(--arret) - var(--trait)) / 2); right: auto; top: 0; bottom: 0; width: var(--trait); height: auto; }
+  .acc-ligne li:last-child::before { background: repeating-linear-gradient(180deg, var(--indigo) 0 12px, transparent 12px 21px); }
+  .acc-passage { top: 12px; left: 12px; animation-name: acc-passage-v; }
+
+  .acc-journal { font-size: .95rem; }
+  .acc-journal :is(th, td) { padding-right: .6rem; vertical-align: top; }
+}
+@keyframes acc-passage-v { to { top: calc(200% / 3 + 12px); } }
+
+@media (max-width: 460px) {
+  .acc-index { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.acc) { scroll-behavior: auto; }
+  .acc-passage { animation: none; }
+}
