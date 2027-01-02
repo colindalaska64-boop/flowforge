@@ -8,7 +8,18 @@ function getResend(): Resend {
   return _resend;
 }
 
-const FROM = "Loopflo <contact@loopflo.app>";
+// Adresse d'envoi. En local, mettre EMAIL_FROM=onboarding@resend.dev : une clé
+// Resend personnelle n'a pas le droit d'envoyer depuis loopflo.app.
+const FROM = process.env.EMAIL_FROM || "Loopflo <contact@loopflo.app>";
+
+/**
+ * Envoie un email via Resend et lève une erreur si Resend refuse.
+ * Le SDK ne lève pas d'exception : il renvoie { error }, qu'il faut vérifier.
+ */
+async function envoyer(message: Parameters<Resend["emails"]["send"]>[0]): Promise<void> {
+  const { error } = await getResend().emails.send(message);
+  if (error) throw new Error(`Envoi d'email refusé par Resend : ${error.message}`);
+}
 
 /** Base publique, pour que les images des emails aient une URL absolue. */
 const SITE = process.env.NEXTAUTH_URL ?? SITE_PUBLIC;
@@ -34,7 +45,7 @@ function enteteMarque(taille: number): string {
 
 export async function sendWaitlistConfirmation(email: string) {
   try {
-    await getResend().emails.send({
+    await envoyer({
       from: FROM,
       to: email,
       subject: "Vous êtes sur la waitlist Loopflo !",
@@ -68,7 +79,7 @@ export async function sendWaitlistConfirmation(email: string) {
 
 export async function sendWelcomeEmail(email: string, name: string) {
   try {
-    await getResend().emails.send({
+    await envoyer({
       from: FROM,
       to: email,
       subject: "Bienvenue sur Loopflo !",
@@ -96,7 +107,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
 }
 
 export async function sendWorkflowEmail(to: string, subject: string, body: string) {
-  await getResend().emails.send({
+  await envoyer({
     from: FROM,
     to,
     subject,
@@ -125,7 +136,7 @@ export async function sendWorkflowErrorAlert(
       `<li style="margin-bottom:8px;"><strong>${echapper(e.node)}</strong> : ${echapper(e.error)}</li>`
     ).join("");
 
-    await getResend().emails.send({
+    await envoyer({
       from: FROM,
       to: userEmail,
       subject: `Erreur dans votre workflow "${workflowName}"`,
@@ -171,8 +182,8 @@ export async function sendLaunchAnnouncement(email: string, isUser: boolean) {
       ? "Votre compte est déjà créé — connectez-vous et découvrez toutes les nouvelles fonctionnalités."
       : "Vous étiez sur notre waitlist. Loopflo est maintenant disponible — créez votre compte gratuitement.";
 
-    await getResend().emails.send({
-      from: "Colin de Loopflo <contact@loopflo.app>",
+    await envoyer({
+      from: process.env.EMAIL_FROM || "Colin de Loopflo <contact@loopflo.app>",
       to: email,
       subject: "Loopflo est officiellement lancé !",
       html: `
@@ -224,7 +235,7 @@ export async function sendBugReportToAdmin(
           </tr>`).join("")
       : "";
 
-    await getResend().emails.send({
+    await envoyer({
       from: FROM,
       to: adminEmail,
       subject: `[Bug Report] "${workflowName}" — ${userEmail}`,
@@ -275,7 +286,7 @@ export async function sendFeatureSuggestionToAdmin(
 ) {
   const adminEmail = process.env.ADMIN_EMAIL || "contact@loopflo.app";
   try {
-    await getResend().emails.send({
+    await envoyer({
       from: FROM,
       to: adminEmail,
       subject: `[Feature Request] Bloc "${blockName}" — ${userEmail}`,
@@ -312,7 +323,7 @@ export async function sendFeatureSuggestionToAdmin(
 
 export async function sendForgotPasswordEmail(email: string, resetUrl: string) {
   try {
-    await getResend().emails.send({
+    await envoyer({
       from: FROM,
       to: email,
       subject: "Réinitialisation de votre mot de passe Loopflo",
@@ -342,7 +353,7 @@ export async function sendForgotPasswordEmail(email: string, resetUrl: string) {
 
 export async function sendVerificationEmail(email: string, verifyUrl: string) {
   try {
-    await getResend().emails.send({
+    await envoyer({
       from: FROM,
       to: email,
       subject: "Confirmez votre adresse email Loopflo",
@@ -467,7 +478,7 @@ export async function sendSupportAcknowledgement(
   const delai = SUPPORT_DELAIS[plan] || SUPPORT_DELAIS.free;
   const annee = new Date().getFullYear();
 
-  await getResend().emails.send({
+  await envoyer({
     from: FROM,
     to,
     subject: `Nous avons bien reçu votre message — ${sujet}`,

@@ -355,7 +355,9 @@ npm install`} />
               </li>
               <li>
                 <code>GROQ_API_KEY</code> et <code>RESEND_API_KEY</code> — comptes gratuits chez eux,
-                clés générées en deux minutes.
+                clés générées en deux minutes. Avec ta clé Resend, mets aussi{" "}
+                <code>EMAIL_FROM=onboarding@resend.dev</code> : les emails (dont le code admin)
+                arriveront sur l&apos;adresse de ton compte Resend.
               </li>
               <li>
                 <code>CONNECTIONS_SECRET</code> — une autre chaîne aléatoire, même commande que
@@ -375,6 +377,7 @@ ADMIN_EMAIL=
 # Blocs IA et emails
 GROQ_API_KEY=
 RESEND_API_KEY=
+EMAIL_FROM=onboarding@resend.dev
 
 # Chiffrement des connexions utilisateur
 CONNECTIONS_SECRET=
