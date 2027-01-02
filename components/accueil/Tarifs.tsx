@@ -53,7 +53,7 @@ export default function Tarifs({ plans }: { plans: Plan[] }) {
           <tr>
             <th scope="col">Plan</th>
             <th scope="col">Prix par mois</th>
-            <th scope="col">Tâches par mois</th>
+            <th scope="col">Exécutions par mois</th>
             <th scope="col">Workflows</th>
             <th scope="col">Créations par Kixi</th>
             <th scope="col">Blocs IA</th>
@@ -68,7 +68,7 @@ export default function Tarifs({ plans }: { plans: Plan[] }) {
               <tr key={p.nom}>
                 <th scope="row">{p.nom}<small>{d.pour}</small></th>
                 <td className="acc-prix" key={String(annuel)}>{prix(p.montant, annuel)}</td>
-                <td data-titre="Tâches par mois">{quota(p.executions)}</td>
+                <td data-titre="Exécutions par mois">{quota(p.executions)}</td>
                 <td data-titre="Workflows">{d.workflows}</td>
                 <td data-titre="Créations par Kixi">{quota(p.generations)}</td>
                 <td data-titre="Blocs IA">{quota(p.blocs)}</td>

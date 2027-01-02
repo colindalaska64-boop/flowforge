@@ -163,7 +163,7 @@ export default function Accueil() {
 
         <section id="pricing" className="acc-section">
           <h2>Tarifs</h2>
-          <p className="acc-intro">Une tâche, c’est une action exécutée par un bloc : un email envoyé, une ligne ajoutée.</p>
+          <p className="acc-intro">Une exécution, c’est un passage complet de votre workflow, quel que soit son nombre de blocs.</p>
           <Tarifs plans={PLANS} />
         </section>
 
